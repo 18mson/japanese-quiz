@@ -9321,5 +9321,134 @@ export const KANJI_DECOMPOSITION_MAP: Record<string, KanjiFuriganaUnit[]> = {
       "text": "で",
       "isKanji": false
     }
+  ],
+  "速達": [
+    {
+      "text": "速",
+      "reading": "そく",
+      "isKanji": true
+    },
+    {
+      "text": "達",
+      "reading": "たつ",
+      "isKanji": true
+    }
+  ],
+  "書留": [
+    {
+      "text": "書",
+      "reading": "かき",
+      "isKanji": true
+    },
+    {
+      "text": "留",
+      "reading": "とめ",
+      "isKanji": true
+    }
+  ],
+  "外国人登録": [
+    {
+      "text": "外",
+      "reading": "がい",
+      "isKanji": true
+    },
+    {
+      "text": "国",
+      "reading": "こく",
+      "isKanji": true
+    },
+    {
+      "text": "人",
+      "reading": "じん",
+      "isKanji": true
+    },
+    {
+      "text": "登",
+      "reading": "とう",
+      "isKanji": true
+    },
+    {
+      "text": "録",
+      "reading": "ろく",
+      "isKanji": true
+    }
+  ],
+  "首相": [
+    {
+      "text": "首",
+      "reading": "しゅ",
+      "isKanji": true
+    },
+    {
+      "text": "相",
+      "reading": "しょう",
+      "isKanji": true
+    }
+  ],
+  "大統領": [
+    {
+      "text": "大",
+      "reading": "だい",
+      "isKanji": true
+    },
+    {
+      "text": "統",
+      "reading": "とう",
+      "isKanji": true
+    },
+    {
+      "text": "領",
+      "reading": "りょう",
+      "isKanji": true
+    }
+  ],
+  "何回も": [
+    {
+      "text": "何",
+      "reading": "なん",
+      "isKanji": true
+    },
+    {
+      "text": "回",
+      "reading": "かい",
+      "isKanji": true
+    },
+    {
+      "text": "も",
+      "isKanji": false
+    }
+  ],
+  "電気屋": [
+    {
+      "text": "電",
+      "reading": "でん",
+      "isKanji": true
+    },
+    {
+      "text": "気",
+      "reading": "き",
+      "isKanji": true
+    },
+    {
+      "text": "屋",
+      "reading": "や",
+      "isKanji": true
+    }
+  ],
+  "グループ旅行": [
+    {
+      "text": "グループ",
+      "isKanji": false
+    },
+    {
+      "text": "旅",
+      "reading": "りょ",
+      "isKanji": true
+    },
+    {
+      "text": "行",
+      "reading": "こう",
+      "isKanji": true
+    }
   ]
 };
