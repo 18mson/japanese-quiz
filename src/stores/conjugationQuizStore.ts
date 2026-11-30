@@ -34,13 +34,16 @@ export interface ConjugationAnswerRecord {
   questionId: string;
   givenAnswer: string;
   isCorrect: boolean;
+  isInitialRound: boolean;
   question: ConjugationQuestion;
 }
 
 export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
   const subMode = ref<ConjugationSubMode>('verb');
   const targetFormFilter = ref<string>('random');
+  const lessonFilter = ref<number | undefined>(undefined);
   const questions = ref<ConjugationQuestion[]>([]);
+  const initialQuestionCount = ref(0);
   const currentIndex = ref(0);
   const userAnswers = ref<ConjugationAnswerRecord[]>([]);
   const isQuizFinished = ref(false);
@@ -53,10 +56,12 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
   });
 
   const totalQuestions = computed(() => questions.value.length);
-  const correctCount = computed(() => userAnswers.value.filter(a => a.isCorrect).length);
+  const isMistakeRound = computed(() => currentIndex.value >= initialQuestionCount.value && initialQuestionCount.value > 0);
+  const correctCount = computed(() => userAnswers.value.filter(a => a.isInitialRound && a.isCorrect).length);
   const accuracy = computed(() => {
-    if (userAnswers.value.length === 0) return 0;
-    return Math.round((correctCount.value / userAnswers.value.length) * 100);
+    const initialAnswers = userAnswers.value.filter(a => a.isInitialRound);
+    if (initialAnswers.length === 0) return 0;
+    return Math.round((initialAnswers.filter(a => a.isCorrect).length / initialAnswers.length) * 100);
   });
 
   // Semua kata kerja N5 dari referensi (154 kata kerja) beserta kelompoknya
@@ -239,11 +244,43 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
     )
   );
 
-  function createCasualQuestion(kind?: 'verb' | 'adjective' | 'noun'): ConjugationQuestion {
-    const pickedKind = kind || (['verb', 'adjective', 'noun'][Math.floor(Math.random() * 3)] as 'verb' | 'adjective' | 'noun');
+  function getLessonAdjectives(lessonNumber?: number): AdjectiveItem[] {
+    if (!lessonNumber) return ADJECTIVE_ITEMS;
+    const lessonLabel = `Pelajaran ${lessonNumber}`;
+    const lessonWordKeys = new Set(
+      wordsData
+        .filter(w => w.lesson === lessonLabel)
+        .flatMap(w => [w.character, w.kana].filter(Boolean))
+    );
+    return ADJECTIVE_ITEMS.filter(adj => lessonWordKeys.has(adj.kanji) || lessonWordKeys.has(adj.kana));
+  }
+
+  function getLessonVerbs(lessonNumber?: number) {
+    if (!lessonNumber) return allVerbs.value;
+    const filtered = allVerbs.value.filter(v => v.pelajaran === lessonNumber);
+    return filtered.length > 0 ? filtered : allVerbs.value;
+  }
+
+  function createCasualQuestion(kind?: 'verb' | 'adjective' | 'noun', lessonNumber?: number): ConjugationQuestion {
+    const verbPool = lessonNumber ? allVerbs.value.filter(v => v.pelajaran === lessonNumber) : allVerbs.value;
+    const adjPool = lessonNumber ? getLessonAdjectives(lessonNumber) : ADJECTIVE_ITEMS;
+    const scopedNounPool = lessonNumber
+      ? nounPool.value.filter(w => w.lesson === `Pelajaran ${lessonNumber}`)
+      : nounPool.value;
+
+    const availableKinds: Array<'verb' | 'adjective' | 'noun'> = [];
+    if (verbPool.length > 0) availableKinds.push('verb');
+    if (adjPool.length > 0) availableKinds.push('adjective');
+    if (scopedNounPool.length > 0) availableKinds.push('noun');
+    if (availableKinds.length === 0) availableKinds.push('verb', 'adjective', 'noun');
+
+    const pickedKind = (kind && availableKinds.includes(kind))
+      ? kind
+      : availableKinds[Math.floor(Math.random() * availableKinds.length)];
 
     if (pickedKind === 'verb') {
-      const verb = allVerbs.value[Math.floor(Math.random() * allVerbs.value.length)];
+      const activeVerbs = verbPool.length > 0 ? verbPool : allVerbs.value;
+      const verb = activeVerbs[Math.floor(Math.random() * activeVerbs.length)];
       const casualVariants: Array<{
         key: 'kamus' | 'nai' | 'ta' | 'nakatta';
         politeSuffix: string;
@@ -271,7 +308,8 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
     }
 
     if (pickedKind === 'adjective') {
-      const adj = ADJECTIVE_ITEMS[Math.floor(Math.random() * ADJECTIVE_ITEMS.length)];
+      const activeAdjs = adjPool.length > 0 ? adjPool : ADJECTIVE_ITEMS;
+      const adj = activeAdjs[Math.floor(Math.random() * activeAdjs.length)];
       const adjCasualForms: Array<{ key: keyof AdjectiveForms; polite: string; label: string }> =
         adj.type === 'i'
           ? [
@@ -323,7 +361,8 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
     }
 
     // Kata Benda (Noun)
-    const noun = nounPool.value[Math.floor(Math.random() * nounPool.value.length)];
+    const activeNouns = scopedNounPool.length > 0 ? scopedNounPool : nounPool.value;
+    const noun = activeNouns[Math.floor(Math.random() * activeNouns.length)];
     const nounForms: Array<{
       key: 'presentPositive' | 'presentNegative' | 'pastPositive' | 'pastNegative';
       politeSuffix: string;
@@ -357,9 +396,10 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
   /**
    * Inisialisasi sesi kuis konjugasi
    */
-  function initSession(mode: ConjugationSubMode = 'verb', formFilter = 'random', count = 10) {
+  function initSession(mode: ConjugationSubMode = 'verb', formFilter = 'random', count = 10, lessonNumber?: number) {
     subMode.value = mode;
     targetFormFilter.value = formFilter;
+    lessonFilter.value = lessonNumber;
     currentIndex.value = 0;
     userAnswers.value = [];
     isQuizFinished.value = false;
@@ -368,37 +408,43 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
     highestStreak.value = 0;
 
     const generated: ConjugationQuestion[] = [];
+    const scopedVerbs = getLessonVerbs(lessonNumber);
+    const scopedAdjs = lessonNumber ? (() => {
+      const matched = getLessonAdjectives(lessonNumber);
+      return matched.length > 0 ? matched : ADJECTIVE_ITEMS;
+    })() : ADJECTIVE_ITEMS;
 
     if (mode === 'verb') {
-      const shuffledVerbs = shuffle(allVerbs.value);
+      const shuffledVerbs = shuffle(scopedVerbs);
       for (const v of shuffledVerbs.slice(0, count)) {
         generated.push(createVerbQuestion(v, formFilter as VerbTargetForm));
       }
     } else if (mode === 'adjective') {
-      const shuffledAdjs = shuffle(ADJECTIVE_ITEMS);
+      const shuffledAdjs = shuffle(scopedAdjs);
       for (const a of shuffledAdjs.slice(0, count)) {
         generated.push(createAdjectiveQuestion(a, formFilter as AdjectiveTargetForm));
       }
     } else if (mode === 'casual') {
       const kinds: Array<'verb' | 'adjective' | 'noun'> = ['verb', 'verb', 'adjective', 'noun'];
       for (let i = 0; i < count; i++) {
-        generated.push(createCasualQuestion(kinds[i % kinds.length]));
+        generated.push(createCasualQuestion(kinds[i % kinds.length], lessonNumber));
       }
     } else {
       // Mixed: Kata Kerja, Kata Sifat, dan Bentuk Kasual (Bab 20)
       const thirdCount = Math.max(1, Math.floor(count / 3));
-      const shuffledVerbs = shuffle(allVerbs.value).slice(0, thirdCount);
-      const shuffledAdjs = shuffle(ADJECTIVE_ITEMS).slice(0, thirdCount);
+      const shuffledVerbs = shuffle(scopedVerbs).slice(0, thirdCount);
+      const shuffledAdjs = shuffle(scopedAdjs).slice(0, thirdCount);
       const casualCount = count - shuffledVerbs.length - shuffledAdjs.length;
 
       shuffledVerbs.forEach(v => generated.push(createVerbQuestion(v, 'random')));
       shuffledAdjs.forEach(a => generated.push(createAdjectiveQuestion(a, 'random')));
       for (let i = 0; i < casualCount; i++) {
-        generated.push(createCasualQuestion());
+        generated.push(createCasualQuestion(undefined, lessonNumber));
       }
     }
 
     questions.value = shuffle(generated);
+    initialQuestionCount.value = questions.value.length;
   }
 
   /**
@@ -426,6 +472,8 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
       );
     });
 
+    const isInitialRound = currentIndex.value < initialQuestionCount.value;
+
     if (isCorrect) {
       score.value += 10 + Math.min(streak.value * 2, 10);
       streak.value++;
@@ -436,12 +484,18 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
     } else {
       streak.value = 0;
       playIncorrectSound();
+      // Ulangi soal yang salah di akhir antrean sampai terjawab benar
+      questions.value.push({
+        ...q,
+        id: `${q.id}_retry_${questions.value.length}`
+      });
     }
 
     userAnswers.value.push({
       questionId: q.id,
       givenAnswer: rawInput,
       isCorrect,
+      isInitialRound,
       question: q
     });
 
@@ -459,16 +513,19 @@ export const useConjugationQuizStore = defineStore('conjugationQuiz', () => {
   }
 
   function restartQuiz() {
-    initSession(subMode.value, targetFormFilter.value, questions.value.length || 10);
+    initSession(subMode.value, targetFormFilter.value, initialQuestionCount.value || 10, lessonFilter.value);
   }
 
   return {
     subMode,
     targetFormFilter,
+    lessonFilter,
     questions,
+    initialQuestionCount,
     currentIndex,
     userAnswers,
     isQuizFinished,
+    isMistakeRound,
     score,
     streak,
     highestStreak,

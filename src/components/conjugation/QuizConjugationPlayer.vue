@@ -39,6 +39,13 @@ const kanjiUnits = computed<KanjiFuriganaUnit[]>(() => {
 
 const hasAnyKanji = computed(() => kanjiUnits.value.some(u => u.isKanji));
 
+const wordFontSizeClass = computed(() => {
+  const len = (currentQ.value?.baseWord || '').length;
+  if (len <= 6) return 'text-3xl sm:text-4xl md:text-5xl';
+  if (len <= 10) return 'text-2xl sm:text-3xl md:text-4xl';
+  return 'text-xl sm:text-2xl md:text-3xl';
+});
+
 function handleKanjiClick(kanjiChar: string) {
   selectedKanjiForPopup.value = kanjiChar;
   showKanjiPopup.value = true;
@@ -99,13 +106,15 @@ function proceedToNext() {
         userRomaji: ans.givenAnswer,
         correctRomaji: q.correctAnswer,
         isCorrect: ans.isCorrect,
-        pointsEarned: ans.isCorrect ? 4 : 0
+        pointsEarned: ans.isCorrect ? 4 : 0,
+        isInitialRound: ans.isInitialRound
       };
     });
 
     quizStore.finishConjugationQuiz({
       score: conjugationStore.score,
       accuracy: conjugationStore.accuracy,
+      initialQuestionCount: conjugationStore.initialQuestionCount,
       answers: formattedAnswers
     });
     return;
@@ -133,7 +142,7 @@ function handleKeyDown(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="w-full max-w-2xl mx-auto flex flex-col gap-4 py-2 px-3 sm:px-4 pb-28">
+  <div class="w-full max-w-3xl lg:max-w-4xl mx-auto flex flex-col gap-4 py-2 px-3 sm:px-4 pb-28">
     <!-- Top Bar: Sub-mode, Progress, Skor, & Streak -->
     <div class="flex items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2">
@@ -150,6 +159,12 @@ function handleKeyDown(e: KeyboardEvent) {
         </span>
         <span class="font-mono text-slate-500 dark:text-slate-400 font-bold">
           Soal {{ conjugationStore.currentIndex + 1 }} / {{ conjugationStore.totalQuestions }}
+        </span>
+        <span
+          v-if="conjugationStore.isMistakeRound"
+          class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-500/25 text-[11px]"
+        >
+          Ulang
         </span>
       </div>
 
@@ -200,7 +215,10 @@ function handleKeyDown(e: KeyboardEvent) {
 
       <!-- Source Word Display (dengan Furigana per Kanji & klik untuk Bedah Kanji) -->
       <div class="py-2 sm:py-4 flex flex-col items-center justify-center text-center gap-1.5 select-none">
-        <h2 class="text-3xl sm:text-4xl md:text-5xl font-black font-jp text-slate-800 dark:text-slate-100 tracking-wide inline-flex items-end justify-center flex-wrap">
+        <h2
+          class="font-black font-jp text-slate-800 dark:text-slate-100 tracking-wide inline-flex items-end justify-center flex-wrap"
+          :class="wordFontSizeClass"
+        >
           <template v-for="(unit, idx) in kanjiUnits" :key="idx">
             <button
               v-if="unit.isKanji"
@@ -216,16 +234,19 @@ function handleKeyDown(e: KeyboardEvent) {
               >{{ unit.reading || '　' }}</span>
               <span class="leading-none select-none">{{ unit.text }}</span>
             </button>
-            <span
-              v-else
-              class="inline-flex flex-col items-center justify-end align-bottom border border-transparent m-0 p-0 pointer-events-none"
-            >
+            <template v-else>
               <span
-                v-if="hasAnyKanji"
-                class="text-[0.38em] sm:text-[0.4em] invisible leading-none mb-1 h-[1.15em] select-none pointer-events-none"
-              >　</span>
-              <span class="leading-none select-none">{{ unit.text }}</span>
-            </span>
+                v-for="(ch, cIdx) in [...unit.text]"
+                :key="`${idx}_${cIdx}`"
+                class="inline-flex flex-col items-center justify-end align-bottom border border-transparent m-0 p-0 pointer-events-none"
+              >
+                <span
+                  v-if="hasAnyKanji"
+                  class="text-[0.38em] sm:text-[0.4em] invisible leading-none mb-1 h-[1.15em] select-none pointer-events-none"
+                >　</span>
+                <span class="leading-none select-none">{{ ch }}</span>
+              </span>
+            </template>
           </template>
         </h2>
         <p class="text-sm sm:text-base font-semibold text-slate-600 dark:text-slate-300 mt-1">
@@ -287,7 +308,7 @@ function handleKeyDown(e: KeyboardEvent) {
             type="text"
             :disabled="isAnswered"
             placeholder="Ketik perubahan kata (otomatis kana)..."
-            class="w-full h-14 px-4.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-jp font-bold text-lg sm:text-xl focus:outline-none focus:border-amber-500 shadow-2xs transition disabled:opacity-75 disabled:cursor-not-allowed"
+            class="w-full h-14 pl-4 sm:pl-5 pr-4 sm:pr-20 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-jp font-bold text-lg sm:text-xl focus:outline-none focus:border-amber-500 shadow-2xs transition disabled:opacity-75 disabled:cursor-not-allowed"
             autofocus
             autocomplete="off"
             autocorrect="off"

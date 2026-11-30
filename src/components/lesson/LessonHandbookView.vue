@@ -29,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'exit'): void;
   (e: 'startLessonQuiz', lessonNumber: number): void;
+  (e: 'startLessonConjugation', payload: { lessonNumber: number; mode: 'verb' | 'adjective' | 'casual' | 'mixed'; formFilter?: string }): void;
 }>();
 
 const lessonStore = useLessonStore();
@@ -354,7 +355,8 @@ onMounted(() => {
         />
         <TabTables 
           v-else-if="activeTab === 'tables'" 
-          :tables="currentChapter.tables" 
+          :tables="currentChapter.tables"
+          @start-conjugation="(p) => emit('startLessonConjugation', { lessonNumber: currentLessonNumber, mode: p.mode, formFilter: p.formFilter })"
         />
 
         <!-- Interactive Category Completion Bar with Next Category / Next Lesson Navigation at the bottom of content -->

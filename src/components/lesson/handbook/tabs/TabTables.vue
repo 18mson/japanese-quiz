@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { Table2 } from '@lucide/vue';
-import type { LessonGrammarChapter } from '../../../../data/lessonGrammarBook';
+import { Table2, Play } from '@lucide/vue';
+import type { LessonGrammarChapter, ReferenceTableItem } from '../../../../data/lessonGrammarBook';
 
 defineProps<{
   tables?: LessonGrammarChapter['tables'];
+}>();
+
+const emit = defineEmits<{
+  (e: 'startConjugation', practice: NonNullable<ReferenceTableItem['conjugationPractice']>): void;
 }>();
 </script>
 
@@ -21,9 +25,21 @@ defineProps<{
       :key="tIdx"
       class="bg-white dark:bg-slate-850 border border-gray-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col gap-4"
     >
-      <div>
-        <h3 class="text-base sm:text-lg font-bold text-indigo-800 dark:text-indigo-200">{{ tbl.title }}</h3>
-        <p v-if="tbl.description" class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{{ tbl.description }}</p>
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-indigo-800 dark:text-indigo-200">{{ tbl.title }}</h3>
+          <p v-if="tbl.description" class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{{ tbl.description }}</p>
+        </div>
+
+        <button
+          v-if="tbl.conjugationPractice"
+          type="button"
+          @click="emit('startConjugation', tbl.conjugationPractice)"
+          class="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shrink-0 active:scale-95 focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          <Play class="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
+          <span>{{ tbl.conjugationPractice.buttonLabel || 'Latihan Konjugasi Bab Ini' }}</span>
+        </button>
       </div>
 
       <div class="max-h-[62vh] overflow-auto rounded-xl border border-gray-200 dark:border-slate-800">

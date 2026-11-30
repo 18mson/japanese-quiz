@@ -280,18 +280,98 @@ const summaryBadgeText = computed(() => {
         </span>
       </div>
 
-      <ul ref="listRef" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
+      <ul
+        ref="listRef"
+        :class="quizStore.selectedMode === 'conjugation' ? 'flex flex-col gap-2.5 sm:gap-3' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5'"
+      >
         <li 
           v-for="(answer, index) in quizStore.reportAnswers" 
           :key="index"
-          class="flex flex-col p-3.5 sm:p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 transition-all duration-200 hover:bg-white dark:hover:bg-slate-800 justify-between"
-          :class="{ 
-            'border-l-4 border-emerald-500': answer.pointsEarned === 4, 
-            'border-l-4 border-amber-500': answer.isTypo || answer.pointsEarned === 1,
-            'border-l-4 border-indigo-500 dark:border-indigo-400': !answer.isTypo && answer.pointsEarned >= 2 && answer.pointsEarned < 4, 
-            'border-l-4 border-rose-500': !answer.isCorrect && !answer.isTypo && (answer.pointsEarned === 0 || !answer.pointsEarned)
-          }"
+          class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 transition-all duration-200 hover:bg-white dark:hover:bg-slate-800"
+          :class="[
+            quizStore.selectedMode === 'conjugation'
+              ? 'flex items-start gap-3 p-3 sm:px-4 sm:py-3'
+              : 'flex flex-col p-3.5 sm:p-4 justify-between',
+            {
+              'border-l-4 border-emerald-500': answer.pointsEarned === 4,
+              'border-l-4 border-amber-500': answer.isTypo || answer.pointsEarned === 1,
+              'border-l-4 border-indigo-500 dark:border-indigo-400': !answer.isTypo && answer.pointsEarned >= 2 && answer.pointsEarned < 4,
+              'border-l-4 border-rose-500': !answer.isCorrect && !answer.isTypo && (answer.pointsEarned === 0 || !answer.pointsEarned)
+            }
+          ]"
         >
+          <!-- Compact List Layout for Conjugation Mode -->
+          <template v-if="quizStore.selectedMode === 'conjugation'">
+            <div class="relative w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center flex-shrink-0 bg-white dark:bg-slate-900 rounded-full border border-slate-200 dark:border-slate-700/80 mt-0.5">
+              <svg class="absolute inset-0 w-full h-full transform -rotate-90 p-0.5" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="27" stroke="#e2e8f0" class="dark:stroke-slate-800" stroke-width="4" fill="transparent" />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="27"
+                  :stroke="getProgressColor(answer)"
+                  stroke-width="4.5"
+                  fill="transparent"
+                  :stroke-dasharray="2 * Math.PI * 27"
+                  :stroke-dashoffset="2 * Math.PI * 27 * (1 - (answer.pointsEarned || 0) / 4)"
+                  stroke-linecap="round"
+                  class="transition-all duration-500 ease-out"
+                />
+              </svg>
+              <span class="font-black text-slate-800 dark:text-slate-100 z-10 select-none text-center font-jp text-xs">
+                #{{ index + 1 }}
+              </span>
+            </div>
+
+            <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 leading-snug font-jp" :title="answer.character">
+                  <template v-for="(seg, idx) in getWordSegments(answer.character, answer.kana)" :key="idx"><ruby v-if="seg.isRuby" class="ruby-word">{{ seg.text }}<rt class="text-[0.55em] font-bold text-rose-500 dark:text-torii-light select-none">{{ seg.reading }}</rt></ruby><template v-else>{{ seg.text }}</template></template>
+                </h4>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span
+                    class="font-black text-[11px] px-2 py-0.5 rounded-md"
+                    :class="answer.pointsEarned === 4 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300'"
+                  >
+                    {{ answer.pointsEarned === 4 ? 'Dikuasai' : 'Salah' }}
+                  </span>
+                  <span
+                    class="text-[11px] font-bold px-1.5 py-0.5 rounded-md border"
+                    :class="answer.pointsEarned === 4 ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/80 dark:text-matcha dark:border-emerald-800/50' : 'bg-rose-50 text-rose-800 border-rose-200/80 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800/50'"
+                  >
+                    {{ answer.pointsEarned }}/4 poin
+                  </span>
+                  <span
+                    v-if="answer.isInitialRound === false"
+                    class="text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800/60 px-1.5 py-0.5 rounded flex items-center gap-1"
+                  >
+                    <RotateCcw class="w-2.5 h-2.5" />
+                    <span>Ulang</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-snug">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500 dark:text-slate-400 font-medium">Ketik:</span>
+                  <code
+                    class="font-mono px-1.5 py-0.5 rounded-md text-xs font-bold"
+                    :class="answer.isCorrect ? 'bg-slate-200/80 dark:bg-slate-700 text-slate-900 dark:text-slate-100' : 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60'"
+                  >{{ answer.userRomaji }}</code>
+                </div>
+                <div v-if="!answer.isCorrect" class="flex items-center gap-1.5">
+                  <span class="text-slate-500 dark:text-slate-400 font-medium">Benar:</span>
+                  <code class="font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 px-1.5 py-0.5 rounded-md text-xs font-extrabold">{{ answer.correctRomaji }}</code>
+                </div>
+                <div v-if="answer.meaning" class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                  <span class="text-slate-400 dark:text-slate-500 font-medium">Arti:</span>
+                  <span class="font-medium">{{ answer.meaning }}</span>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else>
           <!-- Card Top: Circular Progress (#No) + Main Kanji/Word Character -->
           <div class="flex items-center gap-3 mb-2.5">
             <div class="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0 bg-white dark:bg-slate-900 rounded-full border border-slate-200 dark:border-slate-700/80">
@@ -316,7 +396,10 @@ const summaryBadgeText = computed(() => {
             </div>
 
             <div class="flex-1 min-w-0">
-              <h4 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 leading-normal font-jp" :title="answer.character">
+              <h4
+                class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 leading-normal font-jp"
+                :title="answer.character"
+              >
                 <template v-for="(seg, idx) in getWordSegments(answer.character, answer.kana)" :key="idx"><ruby v-if="seg.isRuby" class="ruby-word">{{ seg.text }}<rt class="text-[0.55em] font-bold text-rose-500 dark:text-torii-light select-none">{{ seg.reading }}</rt></ruby><template v-else>{{ seg.text }}</template></template>
               </h4>
             </div>
@@ -399,6 +482,7 @@ const summaryBadgeText = computed(() => {
             <span class="text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px] font-bold block mb-0.5">Artinya:</span>
             <span>{{ answer.meaning }}</span>
           </div>
+          </template>
         </li>
       </ul>
     </div>

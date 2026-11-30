@@ -54,6 +54,11 @@ export interface ReferenceTableItem {
   description?: string;
   columns: { key: string; label: string }[];
   rows: Record<string, string>[];
+  conjugationPractice?: {
+    mode: 'verb' | 'adjective' | 'casual' | 'mixed';
+    formFilter?: string;
+    buttonLabel?: string;
+  };
 }
 
 export interface LessonGrammarChapter {
@@ -1957,6 +1962,7 @@ export const lessonGrammarBookData: LessonGrammarChapter[] = [
     "tables": [
       {
         "title": "Rangkuman Konjugasi Bentuk て (Te-form)",
+        "conjugationPractice": { "mode": "verb", "formFilter": "te", "buttonLabel": "Latihan Bentuk て Bab 14" },
         "columns": [
           {
             "key": "grup",
@@ -2210,6 +2216,7 @@ export const lessonGrammarBookData: LessonGrammarChapter[] = [
     "tables": [
       {
         "title": "Ringkasan Cara Menyambung Kalimat (Kata Kerja, Kata Sifat, & Kata Benda)",
+        "conjugationPractice": { "mode": "verb", "formFilter": "te", "buttonLabel": "Latihan Bentuk て Bab 16" },
         "description": "Pola penyambungan antarklausa dari Bab 16 (練習 A) untuk merangkai tindakan, ciri, atau kondisi.",
         "columns": [
           { "key": "jenis", "label": "Kelas Kata" },
@@ -2326,6 +2333,7 @@ export const lessonGrammarBookData: LessonGrammarChapter[] = [
     "tables": [
       {
         "title": "Rangkuman Konjugasi Bentuk ない (Nai-form)",
+        "conjugationPractice": { "mode": "verb", "formFilter": "nai", "buttonLabel": "Latihan Bentuk ない Bab 17" },
         "description": "Daftar perubahan kata kerja dari Bentuk ます ke Bentuk ない sesuai tabel 練習 A Bab 17.",
         "columns": [
           {
@@ -2451,6 +2459,7 @@ export const lessonGrammarBookData: LessonGrammarChapter[] = [
     "tables": [
       {
         "title": "Rangkuman Konjugasi Bentuk Kamus (辞書形 / Jishokei)",
+        "conjugationPractice": { "mode": "verb", "formFilter": "kamus", "buttonLabel": "Latihan Bentuk Kamus Bab 18" },
         "description": "Daftar perubahan kata kerja dari Bentuk ます ke Bentuk Kamus (辞書形) sesuai tabel 練習 A Bab 18.",
         "columns": [
           { "key": "grup", "label": "Golongan" },
@@ -2555,6 +2564,7 @@ export const lessonGrammarBookData: LessonGrammarChapter[] = [
     "tables": [
       {
         "title": "Rangkuman Konjugasi Bentuk た (Ta-form)",
+        "conjugationPractice": { "mode": "verb", "formFilter": "ta", "buttonLabel": "Latihan Bentuk た Bab 19" },
         "description": "Perubahan kata kerja dari Bentuk ます ke Bentuk た (lampau biasa) sesuai tabel 練習 A Bab 19. Polanya identik dengan Bentuk て (cukup ganti て->た, で->だ).",
         "columns": [
           { "key": "grup", "label": "Golongan" },
@@ -2653,6 +2663,7 @@ export const lessonGrammarBookData: LessonGrammarChapter[] = [
     "tables": [
       {
         "title": "Perbandingan Bentuk Sopan (丁寧形) dan Bentuk Biasa (普通形)",
+        "conjugationPractice": { "mode": "casual", "formFilter": "random", "buttonLabel": "Latihan Bentuk Biasa Bab 20" },
         "description": "Tabel konversi lengkap untuk Kata Kerja, Kata Sifat-i, Kata Sifat-na, dan Kata Benda dalam 4 bentuk waktu (Positif, Negatif, Lampau, Lampau Negatif) sesuai 練習 A Bab 20.",
         "columns": [
           { "key": "kelas", "label": "Kelas Kata & Waktu" },
@@ -2684,6 +2695,7 @@ export const lessonGrammarBookData: LessonGrammarChapter[] = [
       },
       {
         "title": "Matriks Latihan 4 Bentuk Biasa (問題 3 Bab 20)",
+        "conjugationPractice": { "mode": "casual", "formFilter": "random", "buttonLabel": "Latihan Bentuk Biasa Bab 20" },
         "description": "Ringkasan perubahan kata-kata kunci dari bentuk sopan ke keempat variasi bentuk biasa.",
         "columns": [
           { "key": "sopan", "label": "Bentuk Sopan" },

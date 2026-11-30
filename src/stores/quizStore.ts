@@ -297,6 +297,20 @@ export const useQuizStore = defineStore('quiz', () => {
     await startQuiz(duration, 'words', 'n5', selectedKanaCategory.value);
   };
 
+  const startLessonConjugationQuiz = async (
+    lessonNumber: number,
+    mode: 'verb' | 'adjective' | 'casual' | 'mixed' = 'verb',
+    formFilter: string = 'random',
+    count: number = 10
+  ) => {
+    selectedMode.value = 'conjugation';
+    quizCompleted.value = false;
+    isLoading.value = false;
+    const { useConjugationQuizStore } = await import('./conjugationQuizStore');
+    const conjugationStore = useConjugationQuizStore();
+    conjugationStore.initSession(mode, formFilter, count, lessonNumber);
+  };
+
   const startWeakItemsQuiz = async (
     targetDuration: number = 1,
     type: string = 'hiragana',
@@ -660,6 +674,7 @@ export const useQuizStore = defineStore('quiz', () => {
   const finishConjugationQuiz = (conjugationResults: {
     score: number;
     accuracy: number;
+    initialQuestionCount?: number;
     answers: Array<{
       character: string;
       meaning: string;
@@ -667,17 +682,18 @@ export const useQuizStore = defineStore('quiz', () => {
       correctRomaji: string;
       isCorrect: boolean;
       pointsEarned: number;
+      isInitialRound?: boolean;
     }>;
   }) => {
     score.value = conjugationResults.score;
-    initialQuestionCount.value = conjugationResults.answers.length;
-    firstTryCorrectCount.value = conjugationResults.answers.filter(a => a.isCorrect).length;
+    initialQuestionCount.value = conjugationResults.initialQuestionCount ?? conjugationResults.answers.filter(a => a.isInitialRound !== false).length;
+    firstTryCorrectCount.value = conjugationResults.answers.filter(a => a.isInitialRound !== false && a.isCorrect).length;
     userAnswers.value = conjugationResults.answers.map(a => ({
       ...a,
       timeTaken: 2,
       hintsUsed: 0,
       isTypo: false,
-      isInitialRound: true
+      isInitialRound: a.isInitialRound ?? true
     }));
     finishQuiz();
   };
@@ -761,6 +777,7 @@ export const useQuizStore = defineStore('quiz', () => {
     // Core Actions
     startQuiz,
     startLessonKotobaQuiz,
+    startLessonConjugationQuiz,
     startWeakItemsQuiz,
     selectedWordLessonNumber,
     submitAnswer,

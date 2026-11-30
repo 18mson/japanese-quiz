@@ -250,6 +250,21 @@ const handleStartLessonQuiz = async (lessonNumber: number) => {
   quizStarted.value = true;
 };
 
+const handleStartLessonConjugation = async (payload: {
+  lessonNumber: number;
+  mode: 'verb' | 'adjective' | 'casual' | 'mixed';
+  formFilter?: string;
+}) => {
+  closeHandbook();
+  await quizStore.startLessonConjugationQuiz(
+    payload.lessonNumber,
+    payload.mode,
+    payload.formFilter || 'random',
+    10
+  );
+  quizStarted.value = true;
+};
+
 const checkRouteState = () => {
   const pathname = window.location.pathname;
   const searchParams = new URLSearchParams(window.location.search);
@@ -856,6 +871,7 @@ const goToHome = () => {
       :initial-lesson="selectedHandbookLesson"
       @exit="closeHandbook"
       @start-lesson-quiz="handleStartLessonQuiz"
+      @start-lesson-conjugation="handleStartLessonConjugation"
     />
     <StartScreen 
       v-else-if="!quizStarted" 

@@ -14,6 +14,27 @@ const KANJI_REGEX = /[\u4e00-\u9faf]/;
 // Pre-sorted dictionary keys by length descending for greedy matching
 const DICT_KEYS = Object.keys(FURIGANA_DICT).sort((a, b) => b.length - a.length);
 
+// Index potongan inti kanji (misal "修理|しゅうり") dari KANJI_DECOMPOSITION_MAP
+// agar kata berakhiran konjugasi lain (misal "修理しませんでした") tetap mendapat furigana per kanji.
+const CORE_DECOMPOSITION_INDEX: Record<string, KanjiFuriganaUnit[]> = {};
+for (const units of Object.values(KANJI_DECOMPOSITION_MAP)) {
+  let start = 0;
+  while (start < units.length && !units[start].isKanji) start++;
+  let end = units.length - 1;
+  while (end >= start && !units[end].isKanji) end--;
+  if (start <= end) {
+    const coreSlice = units.slice(start, end + 1);
+    if (coreSlice.some(u => u.isKanji)) {
+      const coreText = coreSlice.map(u => u.text).join('');
+      const coreReading = coreSlice.map(u => u.reading ?? u.text).join('');
+      const key = `${coreText}|${coreReading}`;
+      if (!CORE_DECOMPOSITION_INDEX[key]) {
+        CORE_DECOMPOSITION_INDEX[key] = coreSlice;
+      }
+    }
+  }
+}
+
 /**
  * Memecah pasangan kata dan bacaan menjadi segmen-segmen
  * yang memisahkan okurigana di awal/akhir dari kanji inti.
@@ -86,6 +107,13 @@ export function decomposeWordToSegments(word: string, reading: string): Furigana
 export function decomposeWordToKanjiUnits(word: string, reading: string): KanjiFuriganaUnit[] {
   if (!word) return [];
 
+  // Pisahkan catatan konteks dalam kurung siku di akhir kata, misal: "下ろします[おかねを～]"
+  const bracketMatch = word.match(/^(.+?)(\[[^\]]+\])$/);
+  if (bracketMatch) {
+    const coreUnits = decomposeWordToKanjiUnits(bracketMatch[1], reading);
+    return [...coreUnits, { text: bracketMatch[2], isKanji: false }];
+  }
+
   // 1. Cek kamus dekomposisi statis
   if (KANJI_DECOMPOSITION_MAP[word]) {
     return KANJI_DECOMPOSITION_MAP[word];
@@ -101,7 +129,10 @@ export function decomposeWordToKanjiUnits(word: string, reading: string): KanjiF
   const units: KanjiFuriganaUnit[] = [];
   for (const seg of segments) {
     if (seg.isRuby) {
-      if (seg.text.length === 1) {
+      const coreMatch = CORE_DECOMPOSITION_INDEX[`${seg.text}|${seg.reading || ''}`];
+      if (coreMatch) {
+        units.push(...coreMatch);
+      } else if (seg.text.length === 1) {
         units.push({ text: seg.text, reading: seg.reading, isKanji: true });
       } else {
         const chars = [...seg.text];
