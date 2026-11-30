@@ -184,7 +184,7 @@ test('Daily Practice Edge Functions Test Suite', async (t) => {
   // ============================================================
   // 3. Validasi Kontrak Request & Anti-Bocor Kunci Jawaban
   // ============================================================
-  await t.test('6. Validasi batasan chapter_ids (maksimal 2 bab, rentang 1..25, unik)', () => {
+  await t.test(`6. Validasi batasan chapter_ids (maksimal ${MAX_CHAPTERS_PER_DAY} bab, rentang 1..25, unik)`, () => {
     function validateChapters(chapter_ids: any) {
       if (!Array.isArray(chapter_ids) || chapter_ids.length < 1 || chapter_ids.length > MAX_CHAPTERS_PER_DAY) {
         return { valid: false, error: 'invalid_count' };
@@ -204,7 +204,9 @@ test('Daily Practice Edge Functions Test Suite', async (t) => {
 
     assert.strictEqual(validateChapters([1]).valid, true);
     assert.strictEqual(validateChapters([1, 2]).valid, true);
-    assert.strictEqual(validateChapters([1, 2, 3]).valid, false); // Bab ke-3 ditolak
+    assert.strictEqual(validateChapters([1, 2, 3]).valid, true);
+    assert.strictEqual(validateChapters(Array.from({ length: MAX_CHAPTERS_PER_DAY }, (_, i) => i + 1)).valid, true);
+    assert.strictEqual(validateChapters(Array.from({ length: MAX_CHAPTERS_PER_DAY + 1 }, (_, i) => i + 1)).valid, false); // Melebihi batas maksimal
     assert.strictEqual(validateChapters([]).valid, false);
     assert.strictEqual(validateChapters([1, 1]).valid, false); // Duplikat
     assert.strictEqual(validateChapters([0]).valid, false); // Di luar 1..25
@@ -394,7 +396,7 @@ test('Daily Practice Edge Functions Test Suite', async (t) => {
     assert.strictEqual(canSubmit('user-A', testQuestion, today).status, 200);
   });
 
-  await t.test('12. Rate limiting: batas 60 submit per jam', () => {
+  await t.test(`12. Rate limiting: batas ${RATE_LIMIT_SUBMITS_PER_HOUR} submit per jam`, () => {
     function checkRateLimit(currentSubmitsLastHour: number) {
       if (currentSubmitsLastHour >= RATE_LIMIT_SUBMITS_PER_HOUR) {
         return { allowed: false, status: 429 };
@@ -403,9 +405,9 @@ test('Daily Practice Edge Functions Test Suite', async (t) => {
     }
 
     assert.strictEqual(checkRateLimit(0).allowed, true);
-    assert.strictEqual(checkRateLimit(59).allowed, true);
-    assert.strictEqual(checkRateLimit(60).allowed, false);
-    assert.strictEqual(checkRateLimit(60).status, 429);
-    assert.strictEqual(checkRateLimit(100).allowed, false);
+    assert.strictEqual(checkRateLimit(RATE_LIMIT_SUBMITS_PER_HOUR - 1).allowed, true);
+    assert.strictEqual(checkRateLimit(RATE_LIMIT_SUBMITS_PER_HOUR).allowed, false);
+    assert.strictEqual(checkRateLimit(RATE_LIMIT_SUBMITS_PER_HOUR).status, 429);
+    assert.strictEqual(checkRateLimit(RATE_LIMIT_SUBMITS_PER_HOUR + 40).allowed, false);
   });
 });

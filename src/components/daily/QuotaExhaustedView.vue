@@ -1,14 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Trophy, CheckCircle2, ArrowLeft, RotateCcw, PlusCircle, Sparkles } from '@lucide/vue';
 import QuotaCountdown from './QuotaCountdown.vue';
 
-defineProps<{
+const props = defineProps<{
   resetsAt: string | null;
   totalQuestions: number;
   correctCount: number;
   canAddChapter?: boolean;
   chaptersUsed?: number[];
 }>();
+
+const MAX_DAILY_CHAPTERS = 10;
+const remainingChapters = computed(() => Math.max(0, MAX_DAILY_CHAPTERS - (props.chaptersUsed?.length || 0)));
 
 const emit = defineEmits<{
   (e: 'exit'): void;
@@ -37,28 +41,28 @@ const emit = defineEmits<{
     </h2>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-md mb-5">
       <template v-if="canAddChapter">
-        Hebat! Kamu telah menyelesaikan <span class="font-bold text-amber-600 dark:text-amber-400">{{ correctCount }} dari {{ totalQuestions }} soal</span>. Masih ada <span class="font-bold text-indigo-600 dark:text-torii-light">kuota 1 bab lagi (5 soal)</span> untuk hari ini!
+        Hebat! Kamu telah menyelesaikan <span class="font-bold text-amber-600 dark:text-amber-400">{{ correctCount }} dari {{ totalQuestions }} soal</span>. Masih ada <span class="font-bold text-indigo-600 dark:text-torii-light">kuota {{ remainingChapters }} bab lagi ({{ remainingChapters * 5 }} soal)</span> untuk hari ini!
       </template>
       <template v-else>
-        Hebat! Kamu telah menyelesaikan <span class="font-bold text-amber-600 dark:text-amber-400">{{ correctCount }} dari {{ totalQuestions }} soal</span> latihan kalimat harian. Kuota dibatasi maksimal 2 bab per hari agar pemahamanmu meresap secara konsisten.
+        Hebat! Kamu telah menyelesaikan <span class="font-bold text-amber-600 dark:text-amber-400">{{ correctCount }} dari {{ totalQuestions }} soal</span> latihan kalimat harian. Kuota dibatasi maksimal {{ MAX_DAILY_CHAPTERS }} bab ({{ MAX_DAILY_CHAPTERS * 5 }} soal) per hari agar pemahamanmu meresap secara konsisten.
       </template>
     </p>
 
-    <!-- Quota Remaining Banner (Jika masih ada kuota 1 bab) -->
+    <!-- Quota Remaining Banner (Jika masih ada kuota bab tambahan) -->
     <div 
       v-if="canAddChapter" 
       class="w-full bg-indigo-50/90 dark:bg-slate-800/90 border border-indigo-200/80 dark:border-slate-700 rounded-2xl p-4 mb-5 flex flex-col items-center gap-1.5 text-center shadow-xs"
     >
       <span class="text-xs sm:text-sm font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
         <Sparkles class="w-4 h-4 text-indigo-500" />
-        Sisa Kuota: 1 Bab Tambahan (5 Soal)
+        Sisa Kuota: {{ remainingChapters }} Bab Tambahan ({{ remainingChapters * 5 }} Soal)
       </span>
       <span class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm">
-        Ingin terus melatih kemampuanmu? Kamu bisa memilih 1 bab lain untuk hari ini.
+        Ingin terus melatih kemampuanmu? Kamu bisa memilih bab lain untuk hari ini.
       </span>
     </div>
 
-    <!-- Countdown Card (Jika kuota 2 bab habis) -->
+    <!-- Countdown Card (Jika kuota harian habis) -->
     <div 
       v-else 
       class="w-full bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 mb-6 flex flex-col items-center gap-2"

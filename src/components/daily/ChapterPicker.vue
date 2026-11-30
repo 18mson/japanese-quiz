@@ -19,7 +19,8 @@ const emit = defineEmits<{
   (e: 'cancel'): void;
 }>();
 
-const maxAllowed = computed(() => Math.max(1, 2 - props.existingChapters.length));
+const MAX_DAILY_CHAPTERS = 10;
+const maxAllowed = computed(() => Math.max(1, MAX_DAILY_CHAPTERS - props.existingChapters.length));
 
 const ACTIVE_CHAPTERS = Array.from({ length: 25 }, (_, i) => i + 1); // Bab 1-25 Lengkap
 const UPCOMING_CHAPTERS: number[] = [];
@@ -78,7 +79,7 @@ function handleStart() {
           {{ isAddingExtra ? 'Pilih Bab Tambahan Hari Ini' : 'Pilih Bab Latihan Hari Ini' }}
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-          {{ isAddingExtra ? 'Pilih 1 bab tambahan (5 soal) untuk mengisi sisa kuota latihan harianmu.' : 'Pilih maksimal 2 bab (5 soal per bab). Bab akan dikunci untuk sesi hari ini.' }}
+          {{ isAddingExtra ? `Pilih hingga ${maxAllowed} bab tambahan (5 soal per bab) untuk mengisi sisa kuota latihan harianmu.` : `Pilih maksimal ${MAX_DAILY_CHAPTERS} bab (5 soal per bab, maks ${MAX_DAILY_CHAPTERS * 5} soal/hari). Bab akan dikunci untuk sesi hari ini.` }}
         </p>
       </div>
     </div>

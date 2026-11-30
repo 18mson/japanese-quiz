@@ -40,6 +40,8 @@ export interface SubmitAnswerResponse {
   matched_target?: string;
 }
 
+export const MAX_DAILY_CHAPTERS = 10;
+
 export const useDailyPracticeStore = defineStore('dailyPractice', () => {
   const authStore = useAuthStore();
 
@@ -82,7 +84,7 @@ export const useDailyPracticeStore = defineStore('dailyPractice', () => {
   const canAddChapter = computed(() => {
     if (!session.value) return false;
     const chapters = session.value.chapter_ids || [];
-    return chapters.length < 2;
+    return chapters.length < MAX_DAILY_CHAPTERS;
   });
 
   const allCurrentQuestionsCorrect = computed(() => {
@@ -204,9 +206,9 @@ export const useDailyPracticeStore = defineStore('dailyPractice', () => {
       recycledNotice.value = !!data.recycled;
       resetsAt.value = data.session.resets_at || getNextResetWIB().toISOString();
 
-      // Cek apakah sesi sudah selesai (misal semua soal sudah benar dan sudah 2 bab)
+      // Cek apakah sesi sudah selesai (misal semua soal sudah benar dan sudah mencapai batas bab harian)
       const allCorrect = questions.value.length > 0 && questions.value.every(q => q.is_correct);
-      const isFullQuota = (data.session.chapter_ids || []).length >= 2;
+      const isFullQuota = (data.session.chapter_ids || []).length >= MAX_DAILY_CHAPTERS;
       if (data.session.status === 'completed' || (allCorrect && isFullQuota)) {
         quotaExhausted.value = true;
       } else {
