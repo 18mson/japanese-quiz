@@ -786,6 +786,7 @@ export const wordsData: JapaneseWord[] = [
   { character: 'シャワー', kana: 'シャワー', romaji: ['shawaa', 'shawa'], meaning: 'shower', type: 'word', lesson: 'Pelajaran 16', category_word: 'Kata Benda', sub_category: 'Peralatan & Benda' },
   { character: 'お寺', kana: 'おてら', romaji: ['otera'], meaning: 'wihara, kuil Buddha', type: 'word', lesson: 'Pelajaran 16', category_word: 'Kata Benda', sub_category: 'Tempat & Fasilitas' },
   { character: '神社', kana: 'じんじゃ', romaji: ['jinja', 'zinzya'], meaning: 'kuil Shinto', type: 'word', lesson: 'Pelajaran 16', category_word: 'Kata Benda', sub_category: 'Tempat & Fasilitas' },
+  { character: '～番', kana: '～ばん', romaji: ['~ban', 'ban'], meaning: 'nomor ~', type: 'word', lesson: 'Pelajaran 16', category_word: 'Kata Bantu Bilangan', sub_category: 'Angka & Ukuran' },
   { character: 'どうやって', kana: 'どうやって', romaji: ['douyatte', 'doyatte'], meaning: 'dengan cara bagaimana', type: 'word', lesson: 'Pelajaran 16', category_word: 'Kata Keterangan', sub_category: 'Kegiatan & Konsep' },
   { character: 'どの～', kana: 'どの～', romaji: ['dono~', 'dono'], meaning: '~ yang mana (dari 3 barang atau lebih)', type: 'word', lesson: 'Pelajaran 16', category_word: 'Kata Penunjuk', sub_category: 'Kata Tanya & Penunjuk' },
   { character: 'すごいですね', kana: 'すごいですね', romaji: ['sugoi desu ne', 'sugoidesune'], meaning: 'Hebat ya.', type: 'word', lesson: 'Pelajaran 16', category_word: 'Ungkapan', sub_category: 'Ungkapan & Salam' },
