@@ -1,6 +1,6 @@
 # Laporan Suplemen Kosakata (vocab-extra.json)
 
-Total kata suplemen: 280 kata (baru ditambahkan: 0 kata)
+Total kata suplemen: 281 kata (baru ditambahkan: 0 kata)
 
 ## Bab 13
 - お茶を飲み / おちゃをのみ / minum teh / missing [curriculum]
@@ -274,6 +274,7 @@ Total kata suplemen: 280 kata (baru ditambahkan: 0 kata)
 - 郵便局があります / ゆうびんきょくがあります / ada kantor pos / missing [curriculum]
 - 銀行があります / ぎんこうがあります / ada bank / missing [curriculum]
 - 音が大きくなります / おとがおおきくなります / suara menjadi keras / missing [curriculum]
+- 頭が痛い / あたまがいたい / sakit kepala / missing [curriculum]
 
 ## Bab 24
 - 京都を案内して / きょうとをあんないして / memandu di Kyoto / missing [curriculum]

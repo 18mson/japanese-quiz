@@ -2510,6 +2510,16 @@
     "reason": "missing"
   },
   {
+    "jp": "頭が痛い",
+    "kana": "あたまがいたい",
+    "id": "sakit kepala",
+    "lesson": 23,
+    "lesson_confidence": "curriculum",
+    "source": "pool",
+    "auto": true,
+    "reason": "missing"
+  },
+  {
     "jp": "京都を案内して",
     "kana": "きょうとをあんないして",
     "id": "memandu di Kyoto",
