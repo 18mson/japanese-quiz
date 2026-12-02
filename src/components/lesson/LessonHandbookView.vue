@@ -10,6 +10,7 @@ import { wordsData, JapaneseWord } from '../../data/words';
 import { useLessonStore } from '../../stores/lessonStore';
 
 import type { HandbookTabId, HandbookTabItem } from './handbook/types';
+import type { KotobaSubModeType } from '../start/panels/KotobaSubModePanel.vue';
 import HandbookHeader from './handbook/HandbookHeader.vue';
 import HandbookChapterDropdown from './handbook/HandbookChapterDropdown.vue';
 import HandbookHeroBanner from './handbook/HandbookHeroBanner.vue';
@@ -28,7 +29,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'exit'): void;
-  (e: 'startLessonQuiz', lessonNumber: number): void;
+  (e: 'startLessonQuiz', lessonNumber: number, subType: KotobaSubModeType): void;
   (e: 'startLessonConjugation', payload: { lessonNumber: number; mode: 'verb' | 'adjective' | 'casual' | 'mixed'; formFilter?: string }): void;
 }>();
 
@@ -41,8 +42,8 @@ const currentLessonNumber = ref<number>(
     : (lessonStore.getFirstUncompletedLessonNumber() || 1)
 );
 
-const handleStartKotobaQuiz = () => {
-  emit('startLessonQuiz', currentLessonNumber.value);
+const handleStartKotobaQuiz = (subType: KotobaSubModeType) => {
+  emit('startLessonQuiz', currentLessonNumber.value, subType);
 };
 
 // Active Tab: 'bunkei' | 'particles' | 'vocab' | 'phrases' | 'tables'

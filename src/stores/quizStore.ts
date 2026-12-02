@@ -291,10 +291,14 @@ export const useQuizStore = defineStore('quiz', () => {
     }
   };
 
-  const startLessonKotobaQuiz = async (lessonNumber: number, duration: number = 1) => {
+  const startLessonKotobaQuiz = async (
+    lessonNumber: number,
+    duration: number = 1,
+    subType: 'words_mixed' | 'words' | 'words_meaning' | 'meaning_to_words' = 'words_mixed'
+  ) => {
     selectedWordLessonNumber.value = lessonNumber;
     selectedMode.value = 'sentence_typing';
-    await startQuiz(duration, 'words', 'n5', selectedKanaCategory.value);
+    await startQuiz(duration, subType, 'n5', selectedKanaCategory.value);
   };
 
   const startLessonConjugationQuiz = async (

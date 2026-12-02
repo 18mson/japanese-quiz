@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Search, SkipForward, Play } from '@lucide/vue';
+import { ref, watch } from 'vue';
+import { Search, SkipForward, Play, ChevronDown } from '@lucide/vue';
 import SpeakerButton from '../../../SpeakerButton.vue';
 import type { JapaneseWord } from '../../../../data/words';
 import { useQuizStore } from '../../../../stores/quizStore';
+import type { KotobaSubModeType } from '../../../start/panels/KotobaSubModePanel.vue';
 
 defineProps<{
   words: JapaneseWord[];
@@ -14,10 +16,28 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: 'selectCategory', cat: string): void;
-  (e: 'startQuiz'): void;
+  (e: 'startQuiz', subType: KotobaSubModeType): void;
 }>();
 
 const quizStore = useQuizStore();
+
+const kotobaModes: Array<{ key: KotobaSubModeType; label: string }> = [
+  { key: 'words_mixed', label: 'Random (Semua)' },
+  { key: 'words', label: 'Jepang → Romaji' },
+  { key: 'words_meaning', label: 'Jepang → Indonesia' },
+  { key: 'meaning_to_words', label: 'Indonesia → Jepang' }
+];
+
+const savedMode = typeof localStorage !== 'undefined' ? localStorage.getItem('handbook_kotoba_mode') : null;
+const selectedQuizMode = ref<KotobaSubModeType>(
+  kotobaModes.some(m => m.key === savedMode) ? (savedMode as KotobaSubModeType) : 'words_mixed'
+);
+
+watch(selectedQuizMode, (val) => {
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('handbook_kotoba_mode', val);
+  }
+});
 
 const getWordStatus = (char: string) => {
   if (quizStore.isWordSkipped?.(char)) {
@@ -41,9 +61,9 @@ const getWordStatus = (char: string) => {
 <template>
   <section class="flex flex-col gap-4">
     <!-- Top Controls: Category Filters + Inline Quiz CTA -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
       <!-- Category Filter Pills -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-2.5 no-scrollbar min-w-0">
         <button
           type="button"
           @click="emit('selectCategory', 'all')"
@@ -73,16 +93,30 @@ const getWordStatus = (char: string) => {
         </button>
       </div>
 
-      <!-- Inline Practice Vocab Button (No floating overlap on mobile) -->
-      <button
-        v-if="totalWordsCount > 0"
-        type="button"
-        @click="emit('startQuiz')"
-        class="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shrink-0 active:scale-95 focus-visible:ring-2 focus-visible:ring-emerald-500"
-      >
-        <Play class="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
-        <span>Latihan Kotoba{{ lessonNumber ? ` Bab ${lessonNumber}` : '' }} ({{ totalWordsCount }})</span>
-      </button>
+      <!-- Inline Practice Vocab Mode Selector + CTA -->
+      <div v-if="totalWordsCount > 0" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+        <div class="relative">
+          <select
+            v-model="selectedQuizMode"
+            aria-label="Pilih mode latihan kotoba"
+            class="w-full sm:w-auto appearance-none min-h-[44px] sm:min-h-[38px] pl-3.5 pr-8 py-1.5 rounded-xl bg-white dark:bg-slate-850 border border-gray-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <option v-for="m in kotobaModes" :key="m.key" :value="m.key">
+              {{ m.label }}
+            </option>
+          </select>
+          <ChevronDown class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+        </div>
+
+        <button
+          type="button"
+          @click="emit('startQuiz', selectedQuizMode)"
+          class="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shrink-0 active:scale-95 focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          <Play class="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
+          <span>Latihan Kotoba{{ lessonNumber ? ` Bab ${lessonNumber}` : '' }} ({{ totalWordsCount }})</span>
+        </button>
+      </div>
     </div>
 
     <div v-if="words.length === 0" class="py-12 px-4 text-center bg-white dark:bg-slate-850 border border-gray-200 dark:border-slate-800 rounded-2xl text-slate-600 dark:text-slate-300">

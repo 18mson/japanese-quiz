@@ -244,9 +244,12 @@ const closeReferenceModal = () => {
   }
 };
 
-const handleStartLessonQuiz = async (lessonNumber: number) => {
+const handleStartLessonQuiz = async (
+  lessonNumber: number,
+  subType: 'words_mixed' | 'words' | 'words_meaning' | 'meaning_to_words' = 'words_mixed'
+) => {
   closeHandbook();
-  await quizStore.startLessonKotobaQuiz(lessonNumber);
+  await quizStore.startLessonKotobaQuiz(lessonNumber, 1, subType);
   quizStarted.value = true;
 };
 
