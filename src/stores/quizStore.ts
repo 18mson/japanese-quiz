@@ -627,9 +627,23 @@ export const useQuizStore = defineStore('quiz', () => {
     await startQuiz(targetDurationMinutes.value, questionType.value, quizLevel.value, selectedKanaCategory.value);
   };
 
-  const progress = computed(() => {
+  const progressStep = computed(() => {
     const total = initialQuestionCount.value || 1;
-    return Math.min(100, Math.round((userAnswers.value.length / total) * 100));
+    let step = 0;
+    for (const ans of userAnswers.value) {
+      if (ans.isCorrect || ans.isTypo) {
+        step = Math.min(total, step + 1);
+      } else {
+        step = Math.max(0, step - 1);
+      }
+    }
+    return step;
+  });
+
+  const progress = computed(() => {
+    if (quizCompleted.value) return 100;
+    const total = initialQuestionCount.value || 1;
+    return Math.min(100, Math.round((progressStep.value / total) * 100));
   });
 
   const finalScore = computed(() => {
@@ -749,6 +763,7 @@ export const useQuizStore = defineStore('quiz', () => {
     activeQuestionType,
     options,
     progress,
+    progressStep,
     finalScore,
     isMistakeRound,
     masteredCount,

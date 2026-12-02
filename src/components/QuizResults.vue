@@ -282,7 +282,7 @@ const summaryBadgeText = computed(() => {
 
       <ul
         ref="listRef"
-        :class="quizStore.selectedMode === 'conjugation' ? 'flex flex-col gap-2.5 sm:gap-3' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5'"
+        :class="quizStore.selectedMode === 'conjugation' ? 'flex flex-col gap-2.5 sm:gap-3' : 'grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3'"
       >
         <li 
           v-for="(answer, index) in quizStore.reportAnswers" 
@@ -291,7 +291,7 @@ const summaryBadgeText = computed(() => {
           :class="[
             quizStore.selectedMode === 'conjugation'
               ? 'flex items-start gap-3 p-3 sm:px-4 sm:py-3'
-              : 'flex flex-col p-3.5 sm:p-4 justify-between',
+              : 'flex items-start gap-2.5 sm:gap-3 p-3 sm:p-3.5',
             {
               'border-l-4 border-emerald-500': answer.pointsEarned === 4,
               'border-l-4 border-amber-500': answer.isTypo || answer.pointsEarned === 1,
@@ -372,9 +372,8 @@ const summaryBadgeText = computed(() => {
           </template>
 
           <template v-else>
-          <!-- Card Top: Circular Progress (#No) + Main Kanji/Word Character -->
-          <div class="flex items-center gap-3 mb-2.5">
-            <div class="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center flex-shrink-0 bg-white dark:bg-slate-900 rounded-full border border-slate-200 dark:border-slate-700/80">
+            <!-- Compact 2-Column Card Layout -->
+            <div class="relative w-10 h-10 flex items-center justify-center flex-shrink-0 bg-white dark:bg-slate-900 rounded-full border border-slate-200 dark:border-slate-700/80 mt-0.5">
               <svg class="absolute inset-0 w-full h-full transform -rotate-90 p-0.5" viewBox="0 0 64 64">
                 <circle cx="32" cy="32" r="27" stroke="#e2e8f0" class="dark:stroke-slate-800" stroke-width="4" fill="transparent" />
                 <circle 
@@ -390,98 +389,92 @@ const summaryBadgeText = computed(() => {
                   class="transition-all duration-500 ease-out"
                 />
               </svg>
-              <span class="font-black text-slate-800 dark:text-slate-100 z-10 select-none text-center font-jp text-xs sm:text-sm">
+              <span class="font-black text-slate-800 dark:text-slate-100 z-10 select-none text-center font-jp text-xs">
                 #{{ index + 1 }}
               </span>
             </div>
 
-            <div class="flex-1 min-w-0">
-              <h4
-                class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 leading-normal font-jp"
-                :title="answer.character"
-              >
-                <template v-for="(seg, idx) in getWordSegments(answer.character, answer.kana)" :key="idx"><ruby v-if="seg.isRuby" class="ruby-word">{{ seg.text }}<rt class="text-[0.55em] font-bold text-rose-500 dark:text-torii-light select-none">{{ seg.reading }}</rt></ruby><template v-else>{{ seg.text }}</template></template>
-              </h4>
-            </div>
-          </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+              <!-- Top Row: Word/Kanji + Status Badges -->
+              <div class="flex items-start justify-between gap-2">
+                <h4
+                  class="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 leading-snug font-jp min-w-0 break-words"
+                  :title="answer.character"
+                >
+                  <template v-for="(seg, idx) in getWordSegments(answer.character, answer.kana)" :key="idx"><ruby v-if="seg.isRuby" class="ruby-word">{{ seg.text }}<rt class="text-[0.55em] font-bold text-rose-500 dark:text-torii-light select-none">{{ seg.reading }}</rt></ruby><template v-else>{{ seg.text }}</template></template>
+                </h4>
 
-          <!-- Card Middle: Badges Row -->
-          <div class="flex items-center gap-1.5 flex-wrap mb-2">
-            <!-- Correct/Incorrect badge -->
-            <span 
-              class="font-black text-xs px-2 py-0.5 rounded-md" 
-              :class="[
-                (quizStore.questionType === 'sentences' || quizStore.sentenceStats)
-                  ? (answer.isCorrect ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300')
-                  : (answer.pointsEarned === 4 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300' : (answer.isTypo ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300' : (answer.pointsEarned >= 1 ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300')))
-              ]"
-            >
-              <template v-if="quizStore.questionType === 'sentences' || quizStore.sentenceStats">
-                {{ answer.isCorrect ? (answer.isTypo ? 'Selesai (Typo)' : 'Selesai') : 'Belum Tepat' }}
-              </template>
-              <template v-else>
-                {{ answer.pointsEarned === 4 ? 'Dikuasai' : (answer.isTypo ? 'Salah Ketik' : (answer.pointsEarned > 0 ? 'Benar' : 'Salah')) }}
-              </template>
-            </span>
-            
-            <!-- Points score badge -->
-            <span 
-              v-if="quizStore.questionType !== 'sentences' && !quizStore.sentenceStats"
-              class="text-xs font-bold px-1.5 py-0.5 rounded-md border" 
-              :class="{ 
-                'bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/80 dark:text-matcha dark:border-emerald-800/50': answer.pointsEarned === 4, 
-                'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800/50': answer.isTypo || answer.pointsEarned === 1,
-                'bg-indigo-50 text-indigo-800 border-indigo-200/80 dark:bg-torii/15 dark:text-torii-light dark:border-torii/30': !answer.isTypo && answer.pointsEarned >= 2 && answer.pointsEarned < 4, 
-                'bg-rose-50 text-rose-800 border-rose-200/80 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800/50': answer.pointsEarned === 0 
-              }"
-            >
-              {{ answer.pointsEarned }}/4 poin
-            </span>
+                <div class="flex items-center gap-1 flex-wrap justify-end shrink-0 pt-0.5">
+                  <span 
+                    class="font-black text-[11px] px-2 py-0.5 rounded-md" 
+                    :class="[
+                      (quizStore.questionType === 'sentences' || quizStore.sentenceStats)
+                        ? (answer.isCorrect ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300')
+                        : (answer.pointsEarned === 4 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300' : (answer.isTypo ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300' : (answer.pointsEarned >= 1 ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300')))
+                    ]"
+                  >
+                    <template v-if="quizStore.questionType === 'sentences' || quizStore.sentenceStats">
+                      {{ answer.isCorrect ? (answer.isTypo ? 'Selesai (Typo)' : 'Selesai') : 'Belum Tepat' }}
+                    </template>
+                    <template v-else>
+                      {{ answer.pointsEarned === 4 ? 'Dikuasai' : (answer.isTypo ? 'Salah Ketik' : (answer.pointsEarned > 0 ? 'Benar' : 'Salah')) }}
+                    </template>
+                  </span>
 
-            <!-- Typo badge -->
-            <span v-if="answer.isTypo" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-amber-500 text-white px-1.5 py-0.5 rounded">
-              Typo
-            </span>
+                  <span 
+                    v-if="quizStore.questionType !== 'sentences' && !quizStore.sentenceStats"
+                    class="text-[11px] font-bold px-1.5 py-0.5 rounded-md border" 
+                    :class="{ 
+                      'bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/80 dark:text-matcha dark:border-emerald-800/50': answer.pointsEarned === 4, 
+                      'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800/50': answer.isTypo || answer.pointsEarned === 1,
+                      'bg-indigo-50 text-indigo-800 border-indigo-200/80 dark:bg-torii/15 dark:text-torii-light dark:border-torii/30': !answer.isTypo && answer.pointsEarned >= 2 && answer.pointsEarned < 4, 
+                      'bg-rose-50 text-rose-800 border-rose-200/80 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-800/50': answer.pointsEarned === 0 
+                    }"
+                  >
+                    {{ answer.pointsEarned }}/4
+                  </span>
 
-            <!-- Hints badge -->
-            <span v-if="answer.hintsUsed > 0" class="text-xs font-bold bg-violet-50 text-violet-800 border border-violet-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/50 px-1.5 py-0.5 rounded flex items-center gap-1">
-              <Lightbulb class="w-3 h-3 text-violet-700 dark:text-amber-300" />
-              <span>{{ answer.hintsUsed }}</span>
-            </span>
+                  <span v-if="answer.isTypo" class="text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-white px-1.5 py-0.5 rounded">
+                    Typo
+                  </span>
 
-            <!-- Retry badge for repeated question attempts -->
-            <span v-if="answer.isInitialRound === false" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800/60 px-1.5 py-0.5 rounded flex items-center gap-1">
-              <RotateCcw class="w-2.5 h-2.5" />
-              <span>Ulang</span>
-            </span>
-          </div>
+                  <span v-if="answer.hintsUsed > 0" class="text-[11px] font-bold bg-violet-50 text-violet-800 border border-violet-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/50 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                    <Lightbulb class="w-3 h-3 text-violet-700 dark:text-amber-300" />
+                    <span>{{ answer.hintsUsed }}</span>
+                  </span>
 
-          <!-- Card Content: User Answer vs Correct Answer -->
-          <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mb-2 leading-relaxed break-words">
-            <template v-if="answer.isCorrect && !answer.isTypo">
-              <span class="text-slate-500 dark:text-slate-400 font-medium">{{ quizStore.isTypingMode ? 'Ketik:' : 'Pilih:' }}</span>
-              <code class="font-mono bg-slate-200/80 dark:bg-slate-700 px-2 py-0.5 rounded-md text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-bold ml-1">{{ answer.userRomaji }}</code>
-            </template>
-            <template v-else>
-              <div class="flex flex-col gap-1">
-                <div>
-                  <span class="text-slate-500 dark:text-slate-400 font-medium">{{ quizStore.isTypingMode ? 'Ketik:' : 'Pilih:' }}</span>
-                  <code class="font-mono bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 px-2 py-0.5 rounded-md text-xs sm:text-sm font-bold ml-1" v-if="answer.isTypo">{{ answer.userRomaji }}</code>
-                  <code class="font-mono bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 px-2 py-0.5 rounded-md text-xs sm:text-sm font-bold ml-1" v-else>{{ answer.userRomaji }}</code>
-                </div>
-                <div>
-                  <span class="text-slate-500 dark:text-slate-400 font-medium">Benar:</span>
-                  <code class="font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-md text-xs sm:text-sm font-extrabold ml-1">{{ answer.correctRomaji }}</code>
+                  <span v-if="answer.isInitialRound === false" class="text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800/60 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                    <RotateCcw class="w-2.5 h-2.5" />
+                    <span>Ulang</span>
+                  </span>
                 </div>
               </div>
-            </template>
-          </div>
 
-          <!-- Card Bottom: Meaning (Artinya) -->
-          <div v-if="answer.meaning" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium pt-2 border-t border-slate-200/60 dark:border-slate-700/60 leading-snug break-words">
-            <span class="text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px] font-bold block mb-0.5">Artinya:</span>
-            <span>{{ answer.meaning }}</span>
-          </div>
+              <!-- Answers Row -->
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 dark:text-slate-300 leading-snug break-words">
+                <div>
+                  <span class="text-slate-500 dark:text-slate-400 font-medium">{{ quizStore.isTypingMode ? 'Ketik:' : 'Pilih:' }}</span>
+                  <code
+                    class="font-mono px-1.5 py-0.5 rounded-md text-xs font-bold ml-1"
+                    :class="answer.isCorrect && !answer.isTypo
+                      ? 'bg-slate-200/80 dark:bg-slate-700 text-slate-900 dark:text-slate-100'
+                      : (answer.isTypo
+                        ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+                        : 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60')"
+                  >{{ answer.userRomaji }}</code>
+                </div>
+                <div v-if="!answer.isCorrect || answer.isTypo">
+                  <span class="text-slate-500 dark:text-slate-400 font-medium">Benar:</span>
+                  <code class="font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 px-1.5 py-0.5 rounded-md text-xs font-extrabold ml-1">{{ answer.correctRomaji }}</code>
+                </div>
+              </div>
+
+              <!-- Meaning Row -->
+              <div v-if="answer.meaning" class="text-xs text-slate-600 dark:text-slate-300 leading-snug break-words">
+                <span class="text-slate-400 dark:text-slate-500 font-semibold">Arti: </span>
+                <span>{{ answer.meaning }}</span>
+              </div>
+            </div>
           </template>
         </li>
       </ul>
