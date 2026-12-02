@@ -333,7 +333,7 @@ const summaryBadgeText = computed(() => {
                     class="font-black text-[11px] px-2 py-0.5 rounded-md"
                     :class="answer.pointsEarned === 4 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300'"
                   >
-                    {{ answer.pointsEarned === 4 ? 'Dikuasai' : 'Salah' }}
+                    {{ answer.pointsEarned === 4 ? 'Benar' : 'Salah' }}
                   </span>
                   <span
                     class="text-[11px] font-bold px-1.5 py-0.5 rounded-md border"
@@ -417,7 +417,7 @@ const summaryBadgeText = computed(() => {
                       {{ answer.isCorrect ? (answer.isTypo ? 'Selesai (Typo)' : 'Selesai') : 'Belum Tepat' }}
                     </template>
                     <template v-else>
-                      {{ answer.pointsEarned === 4 ? 'Dikuasai' : (answer.isTypo ? 'Salah Ketik' : (answer.pointsEarned > 0 ? 'Benar' : 'Salah')) }}
+                      {{ answer.pointsEarned === 4 ? 'Benar' : (answer.isTypo ? 'Salah Ketik' : (answer.pointsEarned > 0 ? 'Benar' : 'Salah')) }}
                     </template>
                   </span>
 

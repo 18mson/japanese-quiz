@@ -633,8 +633,6 @@ export const useQuizStore = defineStore('quiz', () => {
     for (const ans of userAnswers.value) {
       if (ans.isCorrect || ans.isTypo) {
         step = Math.min(total, step + 1);
-      } else {
-        step = Math.max(0, step - 1);
       }
     }
     return step;

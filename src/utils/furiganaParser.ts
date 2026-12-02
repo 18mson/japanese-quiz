@@ -114,9 +114,19 @@ export function decomposeWordToKanjiUnits(word: string, reading: string): KanjiF
     return [...coreUnits, { text: bracketMatch[2], isKanji: false }];
   }
 
-  // 1. Cek kamus dekomposisi statis
+  // 1. Cek kamus dekomposisi statis (pastikan bacaannya cocok untuk homograf seperti 降ります: おります vs ふります)
   if (KANJI_DECOMPOSITION_MAP[word]) {
-    return KANJI_DECOMPOSITION_MAP[word];
+    const mapped = KANJI_DECOMPOSITION_MAP[word];
+    const cleanReading = (reading || '').replace(/\s+/g, '');
+    if (!cleanReading) {
+      return mapped;
+    }
+    const mappedReading = mapped.map(u => u.reading ?? u.text).join('').replace(/\s+/g, '');
+    const isNaAdjMatch = word.endsWith('な') && mappedReading === `${cleanReading}な`;
+    const isSameKanjiRepeat = word.includes('々') || /[０-９0-9]/.test(word);
+    if (mappedReading === cleanReading || isNaAdjMatch || isSameKanjiRepeat) {
+      return mapped;
+    }
   }
 
   // 2. Jika tidak mengandung kanji, kembalikan sebagai non-kanji tunggal
