@@ -66,7 +66,10 @@ function buildVerbExplanation(params: {
   const baseNoBracket = params.baseWord.split('[')[0];
   const isIkimasu = baseNoBracket === '行きます' || reading === 'いきます';
   const isArimasu = baseNoBracket === 'あります' || reading === 'あります';
-  const isKimasu = baseNoBracket === '来ます' || reading === 'きます';
+  const isKimasu =
+    baseNoBracket.includes('来') ||
+    (params.group === 'kelompok_3' && /(?:きます|きません|きました|きませんでした)$/.test(reading));
+  const kimasuPrefix = reading.replace(/(?:きます|きません|きました|きませんでした)$/, '');
 
   const groupLabel =
     params.group === 'kelompok_1'
@@ -94,7 +97,7 @@ function buildVerbExplanation(params: {
     if (params.group === 'kelompok_3') {
       matchedKey = isKimasu ? 'k3_kimasu' : 'k3_shimasu';
       specificRule = isKimasu ? 'きます → きて' : '～します → ～して';
-      stepByStep = `${reading} → ${prefix}${isKimasu ? 'きて' : 'して'}`;
+      stepByStep = `${reading} → ${isKimasu ? `${kimasuPrefix}きて` : `${prefix}して`}`;
       specialNote = 'Kata kerja Kelompok III adalah kata tidak beraturan, cukup buang ます dan tambah て.';
     } else if (params.group === 'kelompok_2') {
       matchedKey = 'k2';
@@ -157,7 +160,7 @@ function buildVerbExplanation(params: {
     if (params.group === 'kelompok_3') {
       matchedKey = isKimasu ? 'k3_kimasu' : 'k3_shimasu';
       specificRule = isKimasu ? 'きます → こない' : '～します → ～しない';
-      stepByStep = `${reading} → ${isKimasu ? 'こない' : `${prefix}しない`}`;
+      stepByStep = `${reading} → ${isKimasu ? `${kimasuPrefix}こない` : `${prefix}しない`}`;
       if (isKimasu) {
         specialNote = 'Perubahan vokal khusus: き pada 来ます berubah menjadi こ (こない), bukan きない.';
       }
@@ -214,7 +217,7 @@ function buildVerbExplanation(params: {
     if (params.group === 'kelompok_3') {
       matchedKey = isKimasu ? 'k3_kimasu' : 'k3_shimasu';
       specificRule = isKimasu ? 'きます → くる' : '～します → ～する';
-      stepByStep = `${reading} → ${isKimasu ? 'くる' : `${prefix}する`}`;
+      stepByStep = `${reading} → ${isKimasu ? `${kimasuPrefix}くる` : `${prefix}する`}`;
     } else if (params.group === 'kelompok_2') {
       matchedKey = 'k2';
       specificRule = 'Buang ます, tambahkan る (～ます → ～る)';
@@ -259,7 +262,7 @@ function buildVerbExplanation(params: {
     if (params.group === 'kelompok_3') {
       matchedKey = isKimasu ? 'k3_kimasu' : 'k3_shimasu';
       specificRule = isKimasu ? 'きませんでした → こなかった' : '～しませんでした → ～しなかった';
-      stepByStep = `${reading} → ${isKimasu ? 'こなかった' : `${prefix}しなかった`}`;
+      stepByStep = `${reading} → ${isKimasu ? `${kimasuPrefix}こなかった` : `${prefix}しなかった`}`;
     } else if (params.group === 'kelompok_2') {
       matchedKey = 'k2';
       specificRule = 'Ubah ke Bentuk -Nai, ganti い menjadi かった (～ます → ～なかった)';
@@ -312,7 +315,7 @@ function buildVerbExplanation(params: {
   if (params.group === 'kelompok_3') {
     matchedKey = isKimasu ? 'k3_kimasu' : 'k3_shimasu';
     specificRule = isKimasu ? 'きます → きた' : '～します → ～した';
-    stepByStep = `${reading} → ${isKimasu ? 'きた' : `${prefix}した`}`;
+    stepByStep = `${reading} → ${isKimasu ? `${kimasuPrefix}きた` : `${prefix}した`}`;
   } else if (params.group === 'kelompok_2') {
     matchedKey = 'k2';
     specificRule = 'Buang ます, tambahkan た (～ます → ～た)';
