@@ -33,14 +33,14 @@ test('1. kanjiN4Data dataset integrity and specifications', () => {
   }
 });
 
-test('2. Total Mastery item count across all categories equals 1490', () => {
+test('2. Total Mastery item count across all categories equals 1491', () => {
   const total = hiraganaData.length + katakanaData.length + kanjiN5Data.length + kanjiN4Data.length + wordsData.length;
   assert.strictEqual(hiraganaData.length, 104, 'Hiragana count should be 104');
   assert.strictEqual(katakanaData.length, 104, 'Katakana count should be 104');
   assert.strictEqual(kanjiN5Data.length, 105, 'Kanji N5 count should be 105');
   assert.strictEqual(kanjiN4Data.length, 155, 'Kanji N4 count should be 155');
-  assert.strictEqual(wordsData.length, 1022, 'Words count should be 1022');
-  assert.strictEqual(total, 1490, 'Combined total must be exactly 1490');
+  assert.strictEqual(wordsData.length, 1023, 'Words count should be 1023');
+  assert.strictEqual(total, 1491, 'Combined total must be exactly 1491');
 });
 
 test('3. masteryStore accurately computes kanjiN4MasteryStats and overallMasteryStats', () => {
@@ -49,7 +49,7 @@ test('3. masteryStore accurately computes kanjiN4MasteryStats and overallMastery
 
   assert.ok(masteryStore.kanjiN4MasteryStats, 'kanjiN4MasteryStats must be defined');
   assert.strictEqual(masteryStore.kanjiN4MasteryStats.total, 155, 'kanjiN4MasteryStats.total must equal 155');
-  assert.strictEqual(masteryStore.overallMasteryStats.total, 1490, 'overallMasteryStats.total must equal 1490');
+  assert.strictEqual(masteryStore.overallMasteryStats.total, 1491, 'overallMasteryStats.total must equal 1491');
 
   // Test streak recording for a sample N4 Kanji
   const sample = kanjiN4Data[0]; // 悪

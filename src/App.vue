@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue';
+import { ref, watch, computed, onMounted, onUnmounted, defineAsyncComponent } from 'vue';
 import { useRegisterSW } from 'virtual:pwa-register/vue';
 import QuizHeader from './components/QuizHeader.vue';
 import QuizQuestion from './components/QuizQuestion.vue';
@@ -35,6 +35,7 @@ const LevelUpModal = defineAsyncComponent(() => import('./components/LevelUpModa
 const SyncConflictModal = defineAsyncComponent(() => import('./components/SyncConflictModal.vue'));
 const PreviewCardModal = defineAsyncComponent(() => import('./components/preview/PreviewCardModal.vue'));
 import { useQuizStore } from './stores/quizStore';
+import { useParticleQuizStore } from './stores/particleQuizStore';
 import { useAuthStore } from './stores/authStore';
 import { useSettingsStore } from './stores/settingsStore';
 import { useBadgeStore } from './stores/badgeStore';
@@ -44,6 +45,10 @@ import { syncAllKanjiToLocal } from './services/kanjiInfoService';
 import { LogOut, ChevronDown, ChevronRight, Info, Sun, Moon, Monitor, BookMarked, BookOpen, Award, Sliders, RotateCcw, Cloud, RefreshCw, LogIn, Sparkles } from '@lucide/vue';
 
 const quizStore = useQuizStore();
+const particleStore = useParticleQuizStore();
+const particleProgress = computed(() => particleStore.totalQuestions > 0
+  ? ((particleStore.currentIndex + 1) / particleStore.totalQuestions) * 100
+  : 0);
 const authStore = useAuthStore();
 const settingsStore = useSettingsStore();
 const badgeStore = useBadgeStore();
@@ -407,9 +412,27 @@ const goToHome = () => {
 
       <!-- Desktop Quiz Progress Bar (Centering perfectly via absolute positioning) -->
       <div 
-        v-if="quizStarted && !quizStore.quizCompleted && !quizStore.isHitunganFinished && quizStore.selectedMode !== 'particle' && quizStore.selectedMode !== 'conjugation'" 
+        v-if="quizStarted && !quizStore.quizCompleted && !quizStore.isHitunganFinished && quizStore.selectedMode !== 'conjugation'" 
         class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 lg:gap-4 px-3.5 py-1 bg-slate-50 dark:bg-slate-900/90 rounded-xl border border-gray-200/80 dark:border-slate-800 shadow-2xs animate-fadeIn z-10"
       >
+        <template v-if="quizStore.selectedMode === 'particle'">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+            <span>Soal {{ particleStore.currentIndex + 1 }}</span>
+            <span class="text-slate-400 dark:text-slate-500 font-normal">
+              ({{ particleStore.currentIndex + 1 }}/{{ particleStore.totalQuestions }})
+            </span>
+          </div>
+
+          <!-- Progress Bar Line -->
+          <div class="w-24 sm:w-32 lg:w-48 h-2 bg-gray-200 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner">
+            <div 
+              class="h-full bg-gradient-to-r from-cyan-500 to-indigo-600 transition-all duration-300 ease-in-out rounded-full" 
+              :style="{ width: `${particleProgress}%` }"
+            ></div>
+          </div>
+        </template>
+
+        <template v-else>
         <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
           <span>Soal {{ quizStore.currentQuestionIndex + 1 }}</span>
           <span class="text-slate-400 dark:text-slate-500 font-normal">
@@ -434,16 +457,18 @@ const goToHome = () => {
           <span>Score:</span>
           <span>{{ quizStore.score }}</span>
         </div>
+        </template>
       </div>
 
       <!-- Subtle Bottom Progress Indicator Line on Desktop -->
       <div 
-        v-if="quizStarted && !quizStore.quizCompleted && !quizStore.isHitunganFinished && quizStore.selectedMode !== 'particle' && quizStore.selectedMode !== 'conjugation'" 
+        v-if="quizStarted && !quizStore.quizCompleted && !quizStore.isHitunganFinished && quizStore.selectedMode !== 'conjugation'" 
         class="hidden md:block absolute bottom-0 left-0 right-0 h-0.5 bg-transparent overflow-hidden pointer-events-none"
       >
         <div 
-          class="h-full bg-indigo-600 dark:bg-matcha transition-all duration-300 ease-in-out" 
-          :style="{ width: `${quizStore.progress}%` }"
+          class="h-full transition-all duration-300 ease-in-out" 
+          :class="quizStore.selectedMode === 'particle' ? 'bg-gradient-to-r from-cyan-500 to-indigo-600' : 'bg-indigo-600 dark:bg-matcha'"
+          :style="{ width: `${quizStore.selectedMode === 'particle' ? particleProgress : quizStore.progress}%` }"
         ></div>
       </div>
 
@@ -940,7 +965,7 @@ const goToHome = () => {
         <QuizResults v-else class="w-full flex-shrink-0" @home="goToHome" @leaderboard="showLeaderboardModal = true" />
       </div>
 
-      <QuizBottomNav v-if="quizStore.activeQuestionMode !== 'writing' && quizStore.selectedMode !== 'hitungan' && quizStore.selectedMode !== 'particle' && quizStore.selectedMode !== 'conjugation'" :quiz-started="quizStarted" />
+      <QuizBottomNav v-if="quizStore.activeQuestionMode !== 'writing' && quizStore.selectedMode !== 'hitungan' && quizStore.selectedMode !== 'conjugation'" :quiz-started="quizStarted" />
     </div>
   </div>
 </template>

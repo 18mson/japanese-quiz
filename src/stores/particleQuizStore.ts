@@ -42,6 +42,21 @@ export function normalizeParticleInput(raw: string): string {
   return romajiMap[trimmed] || trimmed;
 }
 
+/**
+ * Susun opsi pilihan ganda: pastikan jawaban benar & satu opsi "Tanpa Partikel"
+ * selalu tersedia, lalu isi sisanya dengan partikel pengecoh.
+ */
+export function buildParticleOptions(item: ParticleQuestionItem): string[] {
+  const correctChoice = item.correctParticles.includes(item.primaryParticle)
+    ? item.primaryParticle
+    : (item.correctParticles[0] ?? '');
+  const distractorLimit = correctChoice === '' ? 3 : 2;
+  const distractors = item.distractors.filter(d => d !== '' && d !== correctChoice);
+
+  const pool = [correctChoice, ...distractors.slice(0, distractorLimit), ''];
+  return [...new Set(pool)];
+}
+
 export const useParticleQuizStore = defineStore('particleQuiz', () => {
   const questions = ref<ParticleQuestionItem[]>([]);
   const currentIndex = ref(0);
@@ -68,10 +83,12 @@ export const useParticleQuizStore = defineStore('particleQuiz', () => {
    */
   function formatVariationDisplay(item: ParticleQuestionItem): string {
     const validParticles = item.correctParticles.filter(p => p.trim() !== '');
-    if (validParticles.length <= 1) {
-      return validParticles[0] ? `[ ${validParticles[0]} ]` : '[ Tanpa Partikel ]';
+    const acceptsNoParticle = item.correctParticles.some(p => p.trim() === '');
+    const options = acceptsNoParticle ? [...validParticles, 'Tanpa Partikel'] : validParticles;
+    if (options.length === 0) {
+      return '[ Tanpa Partikel ]';
     }
-    return `[ ${validParticles.join(' / ')} ]`;
+    return `[ ${options.join(' / ')} ]`;
   }
 
   /**

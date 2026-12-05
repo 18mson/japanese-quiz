@@ -4,8 +4,8 @@ import { wordsData } from '../src/data/words';
 import { selectKanjiUniquePool } from '../src/utils/kanjiQuizComposition';
 
 describe('Thematic Kotoba Clustering Suite', () => {
-  it('1. Semua 1.022 kosakata di wordsData memiliki sub_category yang valid', () => {
-    assert.strictEqual(wordsData.length, 1022, 'Total words harus 1.022');
+  it('1. Semua 1.023 kosakata di wordsData memiliki sub_category yang valid', () => {
+    assert.strictEqual(wordsData.length, 1023, 'Total words harus 1.023');
     for (const w of wordsData) {
       assert.ok(w.sub_category, `Word "${w.character}" harus memiliki sub_category`);
       assert.ok(typeof w.sub_category === 'string' && w.sub_category.trim().length > 0);

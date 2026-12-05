@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
-import { useParticleQuizStore, normalizeParticleInput } from '../../stores/particleQuizStore';
+import { useParticleQuizStore, normalizeParticleInput, buildParticleOptions } from '../../stores/particleQuizStore';
 import { useQuizStore } from '../../stores/quizStore';
 import SpeakerButton from '../SpeakerButton.vue';
 import QuizActionNavbar from '../common/QuizActionNavbar.vue';
@@ -23,19 +23,14 @@ const inputRef = ref<HTMLInputElement | null>(null);
 const currentQ = computed(() => particleStore.currentQuestion);
 const isLastQuestion = computed(() => particleStore.currentIndex >= particleStore.totalQuestions - 1);
 
-// Partikel umum untuk bar bantuan cepat (quick chips)
 const commonParticles = ['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'から', 'まで', 'も', 'の'];
 
-// Opsi 4 tombol (1 jawaban benar + 3 distraktor)
+// Opsi jawaban (jawaban benar + pengecoh + opsi "Tanpa Partikel")
 const shuffledOptions = ref<string[]>([]);
 
 function generateOptions() {
   if (!currentQ.value) return;
-  const q = currentQ.value;
-  const correctChoice = q.primaryParticle || q.correctParticles[0] || 'は';
-  const distractors = q.distractors.slice(0, 3);
-  
-  const pool = [correctChoice, ...distractors];
+  const pool = buildParticleOptions(currentQ.value);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -78,7 +73,7 @@ function handleSelectOption(particle: string) {
 }
 
 function handleTypedSubmit() {
-  if (isAnswered.value || !typedInput.value.trim() || !currentQ.value) return;
+  if (isAnswered.value || !currentQ.value) return;
   const val = typedInput.value.trim();
   selectedAnswer.value = val;
   isAnswered.value = true;
@@ -167,7 +162,7 @@ const fullSentenceForAudio = computed(() => {
 </script>
 
 <template>
-  <div class="w-full max-w-2xl mx-auto flex flex-col gap-4 py-2 px-3 sm:px-4 pb-28">
+  <div class="w-full max-w-4xl lg:max-w-6xl xl:max-w-7xl mx-auto flex flex-col gap-4 py-2 px-3 sm:px-4 pb-28">
     <!-- Top Bar: Bab, Progress, Skor, & Streak -->
     <div class="flex items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2">
@@ -198,14 +193,6 @@ const fullSentenceForAudio = computed(() => {
       </div>
     </div>
 
-    <!-- Progress Bar -->
-    <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-      <div 
-        class="bg-gradient-to-r from-cyan-500 to-indigo-600 h-full transition-all duration-300"
-        :style="{ width: `${((particleStore.currentIndex + 1) / particleStore.totalQuestions) * 100}%` }"
-      ></div>
-    </div>
-
     <!-- Main Card Soal Kalimat -->
     <div 
       class="w-full bg-white dark:bg-slate-900 border rounded-3xl p-5 sm:p-7 shadow-sm transition-all flex flex-col gap-5 relative overflow-hidden"
@@ -225,19 +212,19 @@ const fullSentenceForAudio = computed(() => {
       </div>
 
       <!-- Kalimat dengan Slot Partikel Terintegrasi Langsung -->
-      <div class="py-4 sm:py-6 flex flex-wrap items-center justify-center gap-2 text-center select-none font-jp">
+      <div class="py-4 sm:py-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center select-none font-jp">
         <span class="text-xl sm:text-2xl md:text-3xl font-black text-slate-800 dark:text-slate-100 leading-relaxed">
           {{ currentQ?.sentenceBefore }}
         </span>
 
         <!-- SLOT PARTIKEL YANG BERINTERAKSI DENGAN KETIKAN PEMAIN SECARA REAL-TIME -->
         <span 
-          class="inline-flex items-center justify-center px-3.5 sm:px-4 py-1 sm:py-1.5 min-w-[60px] sm:min-w-[74px] rounded-2xl font-black transition-all shadow-xs"
+          class="inline-flex items-center justify-center px-3.5 sm:px-4 py-1 sm:py-1.5 min-w-[60px] sm:min-w-[74px] max-w-full rounded-2xl font-black text-center break-words transition-all shadow-xs"
           :class="[
             !isAnswered && !livePreviewParticle ? 'bg-cyan-500/10 dark:bg-cyan-500/20 border-2 border-dashed border-cyan-500 text-cyan-600 dark:text-cyan-300 animate-pulse text-xl sm:text-2xl' :
             !isAnswered && livePreviewParticle ? 'bg-cyan-50 dark:bg-cyan-950/50 border-2 border-cyan-600 dark:border-cyan-400 text-cyan-800 dark:text-cyan-200 ring-4 ring-cyan-500/20 text-xl sm:text-2xl scale-105 shadow-md' :
-            isCurrentCorrect ? 'bg-emerald-500 text-white shadow-emerald-500/30 text-lg sm:text-2xl ring-2 ring-emerald-400' :
-            'bg-rose-500 text-white shadow-rose-500/30 text-lg sm:text-2xl ring-2 ring-rose-400'
+            isCurrentCorrect ? 'bg-emerald-500 text-white shadow-emerald-500/30 text-base sm:text-xl ring-2 ring-emerald-400' :
+            'bg-rose-500 text-white shadow-rose-500/30 text-base sm:text-xl ring-2 ring-rose-400'
           ]"
         >
           <template v-if="!isAnswered">
@@ -282,14 +269,14 @@ const fullSentenceForAudio = computed(() => {
 
     <!-- Opsi Jawaban: Mode Pilihan Ganda -->
     <div v-if="!isTypingMode" class="flex flex-col gap-3">
-      <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         <button
           v-for="(opt, idx) in shuffledOptions"
           :key="idx"
           type="button"
           @click="handleSelectOption(opt)"
           :disabled="isAnswered"
-          class="relative h-14 sm:h-16 rounded-2xl border-2 font-jp font-black text-xl sm:text-2xl transition flex items-center justify-center shadow-xs cursor-pointer active:scale-98 disabled:cursor-default"
+          class="relative h-14 sm:h-16 rounded-2xl border-2 font-jp font-black transition flex items-center justify-center shadow-xs cursor-pointer active:scale-98 disabled:cursor-default"
           :class="[
             !isAnswered ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:bg-cyan-50/50 dark:hover:bg-slate-800/80' :
             currentQ?.correctParticles.includes(opt) ? 'bg-emerald-500 border-emerald-500 text-white shadow-emerald-500/20' :
@@ -300,7 +287,9 @@ const fullSentenceForAudio = computed(() => {
           <span class="absolute top-1.5 left-2.5 text-[10px] font-sans font-bold text-slate-400 opacity-60">
             {{ idx + 1 }}
           </span>
-          <span>{{ opt || '∅ (Tanpa Partikel)' }}</span>
+          <span :class="opt === '' ? 'text-sm sm:text-base font-sans font-extrabold' : 'text-xl sm:text-2xl'">
+            {{ opt || '∅ (Tanpa Partikel)' }}
+          </span>
         </button>
       </div>
 
@@ -341,7 +330,7 @@ const fullSentenceForAudio = computed(() => {
           @input="handleInput"
           type="text"
           :disabled="isAnswered"
-          placeholder="wa, ni, de, to..."
+          placeholder="wa, ni, de, to, atau kosong"
           class="w-full h-14 pl-16 pr-24 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-jp font-black text-2xl text-center focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 shadow-xs transition disabled:opacity-75 disabled:cursor-not-allowed"
           autofocus
           autocomplete="off"
@@ -353,7 +342,7 @@ const fullSentenceForAudio = computed(() => {
         <!-- Right Submit Button -->
         <button
           type="submit"
-          :disabled="isAnswered || !typedInput.trim()"
+          :disabled="isAnswered"
           class="absolute right-2 top-1/2 -translate-y-1/2 h-10 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 cursor-pointer flex items-center gap-1.5 z-10"
         >
           <span>Kirim</span>
@@ -376,6 +365,13 @@ const fullSentenceForAudio = computed(() => {
             class="min-w-[34px] h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400 font-jp font-black text-sm transition active:scale-95 cursor-pointer shadow-2xs"
           >
             {{ p }}
+          </button>
+          <button
+            type="button"
+            @click="selectParticleChip('')"
+            class="h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400 font-sans font-bold text-xs transition active:scale-95 cursor-pointer shadow-2xs"
+          >
+            Tanpa Partikel
           </button>
         </div>
       </div>

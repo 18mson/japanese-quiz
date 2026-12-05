@@ -862,6 +862,7 @@ export const wordsData: JapaneseWord[] = [
   { character: '掃除します', kana: 'そうじします', romaji: ['soujishimasu', 'sojishimasu'], meaning: 'membersihkan', type: 'word', lesson: 'Pelajaran 19', category_word: 'Kata Kerja', sub_category: 'Aktivitas & Rutinitas' },
   { character: '洗濯します', kana: 'せんたくします', romaji: ['sentakushimasu', 'sentakusimasu'], meaning: 'mencuci pakaian', type: 'word', lesson: 'Pelajaran 19', category_word: 'Kata Kerja', sub_category: 'Aktivitas & Rutinitas' },
   { character: 'なります', kana: 'なります', romaji: ['narimasu'], meaning: 'menjadi', type: 'word', lesson: 'Pelajaran 19', category_word: 'Kata Kerja', sub_category: 'Aktivitas & Rutinitas' },
+  { character: '痩せます', kana: 'やせます', romaji: ['yasemasu'], meaning: 'menjadi kurus, turun berat badan', type: 'word', lesson: 'Pelajaran 19', category_word: 'Kata Kerja', sub_category: 'Aktivitas & Rutinitas' },
   { character: '眠い', kana: 'ねむい', romaji: ['nemui'], meaning: 'mengantuk', type: 'word', lesson: 'Pelajaran 19', category_word: 'Kata Sifat-i', sub_category: 'Kondisi & Sifat' },
   { character: '強い', kana: 'つよい', romaji: ['tsuyoi'], meaning: 'kuat', type: 'word', lesson: 'Pelajaran 19', category_word: 'Kata Sifat-i', sub_category: 'Kondisi & Sifat' },
   { character: '弱い', kana: 'よわい', romaji: ['yowai'], meaning: 'lemah', type: 'word', lesson: 'Pelajaran 19', category_word: 'Kata Sifat-i', sub_category: 'Kondisi & Sifat' },
