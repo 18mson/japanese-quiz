@@ -4,7 +4,7 @@ import { useParticleQuizStore, normalizeParticleInput, buildParticleOptions } fr
 import { useQuizStore } from '../../stores/quizStore';
 import SpeakerButton from '../SpeakerButton.vue';
 import QuizActionNavbar from '../common/QuizActionNavbar.vue';
-import { Check, X, Sparkles, BookOpen, Keyboard as KeyboardIcon, Grid, Send } from '@lucide/vue';
+import { Check, X, Sparkles, BookOpen, Keyboard as KeyboardIcon, Grid, Send, Lightbulb } from '@lucide/vue';
 
 const emit = defineEmits<{
   (e: 'exit'): void;
@@ -17,6 +17,7 @@ const isAnswered = ref(false);
 const selectedAnswer = ref<string | null>(null);
 const isCurrentCorrect = ref(false);
 const isTypingMode = ref(false);
+const isHintVisible = ref(false);
 const typedInput = ref('');
 const inputRef = ref<HTMLInputElement | null>(null);
 
@@ -125,6 +126,7 @@ function proceedToNext() {
   selectedAnswer.value = null;
   isCurrentCorrect.value = false;
   typedInput.value = '';
+  isHintVisible.value = false;
   generateOptions();
 
   if (isTypingMode.value) {
@@ -240,10 +242,19 @@ const fullSentenceForAudio = computed(() => {
         </span>
       </div>
 
-      <!-- Arti Kalimat dalam Bahasa Indonesia -->
-      <div class="pt-2 pb-1 border-t border-slate-100 dark:border-slate-800/80 text-center">
-        <p class="text-sm sm:text-base font-semibold text-slate-600 dark:text-slate-300">
-          "{{ currentQ?.meaning }}"
+      <!-- Terjemahan sebagai hint yang bisa dibuka pemain -->
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-col items-center gap-2">
+        <button
+          type="button"
+          @click="isHintVisible = !isHintVisible"
+          :aria-expanded="isHintVisible"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/15 border border-cyan-500/20 transition cursor-pointer"
+        >
+          <Lightbulb class="w-3.5 h-3.5" />
+          {{ isHintVisible ? 'Sembunyikan hint' : 'Tampilkan hint' }}
+        </button>
+        <p v-if="isHintVisible" class="text-sm sm:text-base font-semibold text-slate-600 dark:text-slate-300 text-center animate-fadeIn">
+          “{{ currentQ?.meaning }}”
         </p>
       </div>
 
