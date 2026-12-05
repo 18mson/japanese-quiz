@@ -722,6 +722,307 @@ export const PARTICLE_QUESTIONS: ParticleQuestionItem[] = [
     meaning: 'Kalau hujan turun, saya tidak akan bepergian.',
     romaji: 'Ame ga fut[tara], dekakemasen.',
     explanation: 'Bentuk 〜たら (tara) menyatakan syarat pengandaian atau urutan waktu alami ("jika / setelah").'
+  },
+  // --- Soal tambahan: pola dasar Minna no Nihongo Bab 1–10 ---
+  {
+    id: 'pq_new_01', chapter: 1, sentenceBefore: 'たなかさん', sentenceAfter: 'せんせいです。',
+    correctParticles: ['は'], primaryParticle: 'は', distractors: ['が', 'を', 'に'],
+    meaning: 'Tanaka adalah seorang guru.', romaji: 'Tanaka-san [wa] sensei desu.',
+    explanation: 'Partikel は menandai Tanaka sebagai topik kalimat; せんせいです menyatakan profesinya.'
+  },
+  {
+    id: 'pq_new_02', chapter: 1, sentenceBefore: 'わたしは がくせいです。やまださん', sentenceAfter: 'かいしゃいんです。',
+    correctParticles: ['も'], primaryParticle: 'も', distractors: ['は', 'が', 'を'],
+    meaning: 'Saya seorang pelajar. Yamada juga karyawan perusahaan.', romaji: 'Watashi wa gakusei desu. Yamada-san [mo] kaishain desu.',
+    explanation: 'Partikel も berarti “juga” dan menggantikan は ketika informasi yang ditambahkan memiliki predikat yang sama atau sepadan.'
+  },
+  {
+    id: 'pq_new_03', chapter: 1, sentenceBefore: 'あのかた', sentenceAfter: 'どなたですか。',
+    correctParticles: ['は'], primaryParticle: 'は', distractors: ['が', 'を', 'で'],
+    meaning: 'Orang itu siapa?', romaji: 'Ano kata [wa] donata desu ka.',
+    explanation: 'Partikel は menandai あのかた sebagai topik pertanyaan.'
+  },
+  {
+    id: 'pq_new_04', chapter: 1, sentenceBefore: 'わたしは インドネシア', sentenceAfter: 'きました。',
+    correctParticles: ['から'], primaryParticle: 'から', distractors: ['まで', 'へ', 'で'],
+    meaning: 'Saya datang dari Indonesia.', romaji: 'Watashi wa Indoneshia [kara] kimashita.',
+    explanation: 'Partikel から menandai titik asal atau sumber pergerakan: “dari Indonesia”.'
+  },
+  {
+    id: 'pq_new_05', chapter: 2, sentenceBefore: 'これは だれ', sentenceAfter: 'かばんですか。',
+    correctParticles: ['の'], primaryParticle: 'の', distractors: ['は', 'が', 'に'],
+    meaning: 'Ini tas milik siapa?', romaji: 'Kore wa dare [no] kaban desu ka.',
+    explanation: 'Partikel の menghubungkan だれ dengan かばん untuk menanyakan pemilik benda.'
+  },
+  {
+    id: 'pq_new_06', chapter: 2, sentenceBefore: 'このとけいは わたし', sentenceAfter: 'です。',
+    correctParticles: ['の'], primaryParticle: 'の', distractors: ['に', 'を', 'で'],
+    meaning: 'Jam ini milik saya.', romaji: 'Kono tokei wa watashi [no] desu.',
+    explanation: 'の dapat menggantikan kata benda yang sudah diketahui; わたしの berarti “milik saya”.'
+  },
+  {
+    id: 'pq_new_07', chapter: 2, sentenceBefore: 'これは にほんご', sentenceAfter: 'じしょです。',
+    correctParticles: ['の'], primaryParticle: 'の', distractors: ['は', 'が', 'を'],
+    meaning: 'Ini kamus bahasa Jepang.', romaji: 'Kore wa nihongo [no] jisho desu.',
+    explanation: 'Partikel の menghubungkan dua kata benda; にほんごのじしょ berarti “kamus bahasa Jepang”.'
+  },
+  {
+    id: 'pq_new_08', chapter: 2, sentenceBefore: 'あれは かいしゃ', sentenceAfter: 'コンピューターです。',
+    correctParticles: ['の'], primaryParticle: 'の', distractors: ['で', 'に', 'を'],
+    meaning: 'Itu komputer perusahaan.', romaji: 'Are wa kaisha [no] konpyuutaa desu.',
+    explanation: 'Partikel の menyatakan hubungan atau kepemilikan antara かいしゃ dan コンピューター.'
+  },
+  {
+    id: 'pq_new_09', chapter: 3, sentenceBefore: 'うけつけ', sentenceAfter: 'こちらです。',
+    correctParticles: ['は'], primaryParticle: 'は', distractors: ['が', 'に', 'で'],
+    meaning: 'Resepsionis ada di sebelah sini.', romaji: 'Uketuke [wa] kochira desu.',
+    explanation: 'Partikel は menandai うけつけ sebagai topik; こちら menunjukkan lokasinya.'
+  },
+  {
+    id: 'pq_new_10', chapter: 3, sentenceBefore: 'じむしょは ２かい', sentenceAfter: 'あります。',
+    correctParticles: ['に'], primaryParticle: 'に', distractors: ['で', 'へ', 'を'],
+    meaning: 'Kantor berada di lantai dua.', romaji: 'Jimusho wa nikai [ni] arimasu.',
+    explanation: 'Partikel に menandai lokasi keberadaan yang dinyatakan dengan あります.'
+  },
+  {
+    id: 'pq_new_11', chapter: 3, sentenceBefore: 'エレベーター', sentenceAfter: 'どこですか。',
+    correctParticles: ['は'], primaryParticle: 'は', distractors: ['が', 'を', 'の'],
+    meaning: 'Lift ada di mana?', romaji: 'Ereb eetaa [wa] doko desu ka.',
+    explanation: 'Partikel は menetapkan エレベーター sebagai topik yang ditanyakan lokasinya.'
+  },
+  {
+    id: 'pq_new_12', chapter: 3, sentenceBefore: 'ここ', sentenceAfter: 'きょうしつです。',
+    correctParticles: ['は'], primaryParticle: 'は', distractors: ['に', 'で', 'が'],
+    meaning: 'Di sini adalah ruang kelas.', romaji: 'Koko [wa] kyoushitsu desu.',
+    explanation: 'Partikel は menandai ここ sebagai topik, lalu きょうしつ menjelaskan tempat tersebut.'
+  },
+  {
+    id: 'pq_new_13', chapter: 4, sentenceBefore: 'まいばん １１時', sentenceAfter: 'ねます。',
+    correctParticles: ['に'], primaryParticle: 'に', distractors: ['で', 'を', 'へ'],
+    meaning: 'Setiap malam tidur pukul sebelas.', romaji: 'Maiban juuichi-ji [ni] nemasu.',
+    explanation: 'に menandai waktu spesifik berupa jam terjadinya kegiatan.'
+  },
+  {
+    id: 'pq_new_14', chapter: 4, sentenceBefore: 'わたしは ９時', sentenceAfter: '５時まで はたらきます。',
+    correctParticles: ['から'], primaryParticle: 'から', distractors: ['に', 'まで', 'で'],
+    meaning: 'Saya bekerja dari pukul sembilan sampai pukul lima.', romaji: 'Watashi wa ku-ji [kara] go-ji made hatarakimasu.',
+    explanation: 'から menandai awal rentang waktu dan dipasangkan dengan まで sebagai batas akhirnya.'
+  },
+  {
+    id: 'pq_new_15', chapter: 4, sentenceBefore: 'としょかんは 月曜日', sentenceAfter: '金曜日までです。',
+    correctParticles: ['から'], primaryParticle: 'から', distractors: ['に', 'まで', 'で'],
+    meaning: 'Perpustakaan buka dari hari Senin sampai Jumat.', romaji: 'Toshokan wa getsuyoubi [kara] kinyoubi made desu.',
+    explanation: 'から menandai awal rentang hari; まで menandai hari terakhir.'
+  },
+  {
+    id: 'pq_new_16', chapter: 4, sentenceBefore: '土曜日', sentenceAfter: '日曜日、休みます。',
+    correctParticles: ['と'], primaryParticle: 'と', distractors: ['も', 'の', 'へ'],
+    meaning: 'Hari Sabtu dan Minggu saya libur.', romaji: 'Doyoubi [to] nichiyoubi, yasumimasu.',
+    explanation: 'と menghubungkan dua kata benda sebagai daftar lengkap: Sabtu dan Minggu.'
+  },
+  {
+    id: 'pq_new_17', chapter: 5, sentenceBefore: 'らいげつ おおさか', sentenceAfter: 'いきます。',
+    correctParticles: ['へ', 'に'], primaryParticle: 'へ', distractors: ['で', 'を', 'から'],
+    meaning: 'Bulan depan pergi ke Osaka.', romaji: 'Raigetsu Oosaka [e / ni] ikimasu.',
+    explanation: 'へ atau に dapat menandai tujuan dengan kata kerja pergerakan 行きます.'
+  },
+  {
+    id: 'pq_new_18', chapter: 5, sentenceBefore: 'きのう うち', sentenceAfter: 'かえりました。',
+    correctParticles: ['へ', 'に'], primaryParticle: 'へ', distractors: ['で', 'を', 'から'],
+    meaning: 'Kemarin pulang ke rumah.', romaji: 'Kinou uchi [e / ni] kaerimashita.',
+    explanation: 'へ dan に sama-sama dapat menandai tujuan pada kata kerja 帰ります.'
+  },
+  {
+    id: 'pq_new_19', chapter: 5, sentenceBefore: 'バス', sentenceAfter: 'がっこうへ いきます。',
+    correctParticles: ['で'], primaryParticle: 'で', distractors: ['に', 'を', 'へ'],
+    meaning: 'Pergi ke sekolah naik bus.', romaji: 'Basu [de] gakkou e ikimasu.',
+    explanation: 'で menandai sarana transportasi yang digunakan untuk bepergian.'
+  },
+  {
+    id: 'pq_new_20', chapter: 5, sentenceBefore: 'ともだち', sentenceAfter: 'えきへ いきます。',
+    correctParticles: ['と'], primaryParticle: 'と', distractors: ['に', 'で', 'を'],
+    meaning: 'Pergi ke stasiun bersama teman.', romaji: 'Tomodachi [to] eki e ikimasu.',
+    explanation: 'と menandai orang yang menemani pelaku melakukan kegiatan.'
+  },
+  {
+    id: 'pq_new_21', chapter: 6, sentenceBefore: 'まいあさ パン', sentenceAfter: 'たべます。',
+    correctParticles: ['を'], primaryParticle: 'を', distractors: ['が', 'に', 'で'],
+    meaning: 'Setiap pagi makan roti.', romaji: 'Maiasa pan [o] tabemasu.',
+    explanation: 'を menandai objek langsung dari kata kerja transitif 食べます.'
+  },
+  {
+    id: 'pq_new_22', chapter: 6, sentenceBefore: 'こうえん', sentenceAfter: 'サッカーを します。',
+    correctParticles: ['で'], primaryParticle: 'で', distractors: ['に', 'へ', 'を'],
+    meaning: 'Bermain sepak bola di taman.', romaji: 'Kouen [de] sakkaa o shimasu.',
+    explanation: 'で menandai tempat berlangsungnya aktivitas サッカーをします.'
+  },
+  {
+    id: 'pq_new_23', chapter: 6, sentenceBefore: 'きょう、なに', sentenceAfter: 'しますか。',
+    correctParticles: ['を'], primaryParticle: 'を', distractors: ['が', 'に', 'で'],
+    meaning: 'Hari ini melakukan apa?', romaji: 'Kyou, nani [o] shimasu ka.',
+    explanation: 'を menandai なに sebagai objek dari kata kerja します.'
+  },
+  {
+    id: 'pq_new_24', chapter: 6, sentenceBefore: 'いっしょに コーヒーを のみ', sentenceAfter: 'か。',
+    correctParticles: ['ません'], primaryParticle: 'ません', distractors: ['ます', 'ました', 'ましょう'],
+    meaning: 'Maukah minum kopi bersama?', romaji: 'Issho ni koohii o nomi[masen] ka.',
+    explanation: 'Pola 〜ませんか digunakan sebagai ajakan sopan; bentuk negatif di sini tidak bermakna penolakan.'
+  },
+  {
+    id: 'pq_new_25', chapter: 7, sentenceBefore: 'はさみ', sentenceAfter: 'かみを きります。',
+    correctParticles: ['で'], primaryParticle: 'で', distractors: ['に', 'を', 'と'],
+    meaning: 'Memotong kertas dengan gunting.', romaji: 'Hasami [de] kami o kirimasu.',
+    explanation: 'で menandai alat yang digunakan untuk melakukan tindakan.'
+  },
+  {
+    id: 'pq_new_26', chapter: 7, sentenceBefore: 'にほんご', sentenceAfter: 'なまえを かきます。',
+    correctParticles: ['で'], primaryParticle: 'で', distractors: ['に', 'を', 'と'],
+    meaning: 'Menulis nama dalam bahasa Jepang.', romaji: 'Nihongo [de] namae o kakimasu.',
+    explanation: 'で menandai bahasa atau media yang digunakan untuk menulis.'
+  },
+  {
+    id: 'pq_new_27', chapter: 7, sentenceBefore: 'はは', sentenceAfter: 'はなを あげました。',
+    correctParticles: ['に'], primaryParticle: 'に', distractors: ['で', 'を', 'へ'],
+    meaning: 'Memberikan bunga kepada ibu.', romaji: 'Haha [ni] hana o agemashita.',
+    explanation: 'に menandai penerima pada kata kerja memberi あげます.'
+  },
+  {
+    id: 'pq_new_28', chapter: 7, sentenceBefore: 'ともだち', sentenceAfter: 'プレゼントを もらいました。',
+    correctParticles: ['に', 'から'], primaryParticle: 'に', distractors: ['で', 'を', 'へ'],
+    meaning: 'Saya menerima hadiah dari teman.', romaji: 'Tomodachi [ni / kara] purezento o moraimashita.',
+    explanation: 'Pemberi pada もらいます dapat ditandai に atau から.'
+  },
+  {
+    id: 'pq_new_29', chapter: 8, sentenceBefore: 'このまちは しずか', sentenceAfter: 'ところです。',
+    correctParticles: ['な'], primaryParticle: 'な', distractors: ['の', 'に', 'で'],
+    meaning: 'Kota ini adalah tempat yang tenang.', romaji: 'Kono machi wa shizuka [na] tokoro desu.',
+    explanation: 'Kata sifat-na 静か memerlukan な saat menerangkan kata benda 所.'
+  },
+  {
+    id: 'pq_new_30', chapter: 8, sentenceBefore: 'きょうは あつい', sentenceAfter: 'ひです。',
+    correctParticles: [''], primaryParticle: '', distractors: ['な', 'の', 'に'],
+    meaning: 'Hari ini hari yang panas.', romaji: 'Kyou wa atsui hi desu.',
+    explanation: 'Kata sifat-i 暑い langsung menerangkan kata benda 日 tanpa partikel tambahan.'
+  },
+  {
+    id: 'pq_new_31', chapter: 8, sentenceBefore: 'きのうは さむ', sentenceAfter: 'です。',
+    correctParticles: ['かった'], primaryParticle: 'かった', distractors: ['くて', 'い', 'な'],
+    meaning: 'Kemarin dingin.', romaji: 'Kinou wa samu[katta] desu.',
+    explanation: 'Bentuk lampau kata sifat-i 寒い dibentuk dengan mengganti い menjadi かった.'
+  },
+  {
+    id: 'pq_new_32', chapter: 9, sentenceBefore: 'わたしは おんがく', sentenceAfter: 'すきです。',
+    correctParticles: ['が'], primaryParticle: 'が', distractors: ['を', 'に', 'で'],
+    meaning: 'Saya suka musik.', romaji: 'Watashi wa ongaku [ga] suki desu.',
+    explanation: 'が menandai hal yang disukai pada pola 好きです.'
+  },
+  {
+    id: 'pq_new_33', chapter: 9, sentenceBefore: 'あには えいご', sentenceAfter: 'わかります。',
+    correctParticles: ['が'], primaryParticle: 'が', distractors: ['を', 'で', 'へ'],
+    meaning: 'Kakak laki-laki saya mengerti bahasa Inggris.', romaji: 'Ani wa eigo [ga] wakarimasu.',
+    explanation: 'が menandai hal yang dipahami pada konstruksi わかります.'
+  },
+  {
+    id: 'pq_new_34', chapter: 9, sentenceBefore: 'わたしは くるま', sentenceAfter: 'あります。',
+    correctParticles: ['が'], primaryParticle: 'が', distractors: ['を', 'で', 'へ'],
+    meaning: 'Saya punya mobil.', romaji: 'Watashi wa kuruma [ga] arimasu.',
+    explanation: 'が menandai benda yang dimiliki pada pola kepemilikan ～があります.'
+  },
+  {
+    id: 'pq_new_35', chapter: 9, sentenceBefore: 'あしたは やすみです', sentenceAfter: '、うみへ いきます。',
+    correctParticles: ['から'], primaryParticle: 'から', distractors: ['まで', 'のに', 'で'],
+    meaning: 'Karena besok libur, saya pergi ke pantai.', romaji: 'Ashita wa yasumi desu [kara], umi e ikimasu.',
+    explanation: 'から setelah klausa menyatakan alasan: libur adalah alasan pergi ke pantai.'
+  },
+  {
+    id: 'pq_new_36', chapter: 10, sentenceBefore: 'へやに ねこ', sentenceAfter: 'います。',
+    correctParticles: ['が'], primaryParticle: 'が', distractors: ['は', 'を', 'に'],
+    meaning: 'Ada kucing di kamar.', romaji: 'Heya ni neko [ga] imasu.',
+    explanation: 'が menandai makhluk yang keberadaannya dinyatakan dengan います.'
+  },
+  {
+    id: 'pq_new_37', chapter: 10, sentenceBefore: 'つくえの した', sentenceAfter: 'いぬが います。',
+    correctParticles: ['に'], primaryParticle: 'に', distractors: ['で', 'へ', 'を'],
+    meaning: 'Di bawah meja ada anjing.', romaji: 'Tsukue no shita [ni] inu ga imasu.',
+    explanation: 'に menandai lokasi keberadaan makhluk hidup.'
+  },
+  {
+    id: 'pq_new_38', chapter: 10, sentenceBefore: 'こうえんに こども', sentenceAfter: 'います。',
+    correctParticles: ['が'], primaryParticle: 'が', distractors: ['は', 'を', 'で'],
+    meaning: 'Ada anak-anak di taman.', romaji: 'Kouen ni kodomo [ga] imasu.',
+    explanation: 'が menandai subjek yang keberadaannya dinyatakan; います digunakan untuk makhluk hidup.'
+  },
+  {
+    id: 'pq_new_39', chapter: 10, sentenceBefore: 'れいぞうこの なか', sentenceAfter: 'たまごが あります。',
+    correctParticles: ['に'], primaryParticle: 'に', distractors: ['で', 'へ', 'を'],
+    meaning: 'Di dalam kulkas ada telur.', romaji: 'Reizouko no naka [ni] tamago ga arimasu.',
+    explanation: 'に menandai lokasi keberadaan benda mati yang dinyatakan dengan あります.'
+  },
+  {
+    id: 'pq_new_40', chapter: 10, sentenceBefore: 'わたしの まちに こうえん', sentenceAfter: 'あります。',
+    correctParticles: ['が'], primaryParticle: 'が', distractors: ['は', 'を', 'に'],
+    meaning: 'Ada taman di kota saya.', romaji: 'Watashi no machi ni kouen [ga] arimasu.',
+    explanation: 'が menandai benda yang ada; に menandai lokasi keberadaannya.'
+  },
+  {
+    id: 'pq_new_41', chapter: 11, sentenceBefore: 'りんごを ３つ', sentenceAfter: 'ください。',
+    correctParticles: [''], primaryParticle: '', distractors: ['に', 'で', 'を'],
+    meaning: 'Tolong beri saya tiga buah apel.', romaji: 'Ringo o mittsu kudasai.',
+    explanation: 'Counter つ langsung diikuti ください; tidak ada partikel tambahan setelah jumlah.'
+  },
+  {
+    id: 'pq_new_42', chapter: 11, sentenceBefore: 'きょう ６時間', sentenceAfter: 'べんきょうしました。',
+    correctParticles: [''], primaryParticle: '', distractors: ['に', 'で', 'を'],
+    meaning: 'Hari ini belajar selama enam jam.', romaji: 'Kyou roku-jikan benkyou shimashita.',
+    explanation: 'Durasi yang dinyatakan dengan 〜時間 tidak memerlukan に untuk menyatakan lamanya kegiatan.'
+  },
+  {
+    id: 'pq_new_43', chapter: 12, sentenceBefore: 'バスは でんしゃ', sentenceAfter: 'おそいです。',
+    correctParticles: ['より'], primaryParticle: 'より', distractors: ['から', 'まで', 'に'],
+    meaning: 'Bus lebih lambat daripada kereta.', romaji: 'Basu wa densha [yori] osoi desu.',
+    explanation: 'より menandai standar pembanding dalam pola A は B より…です.'
+  },
+  {
+    id: 'pq_new_44', chapter: 12, sentenceBefore: '日本料理と インド料理と、どちら', sentenceAfter: 'おいしいですか。',
+    correctParticles: ['のほうが'], primaryParticle: 'のほうが', distractors: ['より', 'まで', 'から'],
+    meaning: 'Di antara masakan Jepang dan India, yang mana lebih enak?', romaji: 'Nihon-ryouri to Indo-ryouri to, dochira [no hou ga] oishii desu ka.',
+    explanation: 'どちらのほうが menandai pilihan yang dianggap lebih; bentuk ini digunakan untuk membandingkan dua hal.'
+  },
+  {
+    id: 'pq_new_45', chapter: 13, sentenceBefore: 'わたしは あたらしい パソコン', sentenceAfter: 'ほしいです。',
+    correctParticles: ['が'], primaryParticle: 'が', distractors: ['を', 'に', 'で'],
+    meaning: 'Saya ingin komputer baru.', romaji: 'Watashi wa atarashii pasokon [ga] hoshii desu.',
+    explanation: 'が menandai benda yang diinginkan pada pola 欲しいです.'
+  },
+  {
+    id: 'pq_new_46', chapter: 13, sentenceBefore: 'にちようびに ともだちと えいがを み', sentenceAfter: 'いきます。',
+    correctParticles: ['に'], primaryParticle: 'に', distractors: ['で', 'へ', 'を'],
+    meaning: 'Hari Minggu pergi untuk menonton film bersama teman.', romaji: 'Nichiyoubi ni tomodachi to eiga o mi [ni] ikimasu.',
+    explanation: 'Bentuk masu tanpa ます + に行きます menyatakan tujuan kegiatan: pergi untuk menonton.'
+  },
+  {
+    id: 'pq_new_47', chapter: 14, sentenceBefore: 'ここに なまえを かい', sentenceAfter: 'ください。',
+    correctParticles: ['て'], primaryParticle: 'て', distractors: ['で', 'た', 'ない'],
+    meaning: 'Tolong tulis nama di sini.', romaji: 'Koko ni namae o kai[te] kudasai.',
+    explanation: 'Bentuk て + ください digunakan untuk meminta seseorang melakukan sesuatu dengan sopan.'
+  },
+  {
+    id: 'pq_new_48', chapter: 15, sentenceBefore: 'このへやで たべ', sentenceAfter: 'も いいです。',
+    correctParticles: ['て'], primaryParticle: 'て', distractors: ['で', 'た', 'ない'],
+    meaning: 'Boleh makan di ruangan ini.', romaji: 'Kono heya de tabe[te] mo ii desu.',
+    explanation: 'Pola 〜てもいいです menyatakan izin; kata kerja diubah ke bentuk て.'
+  },
+  {
+    id: 'pq_new_49', chapter: 18, sentenceBefore: 'わたしは ひらがなを かく こと', sentenceAfter: 'できます。',
+    correctParticles: ['が'], primaryParticle: 'が', distractors: ['を', 'に', 'で'],
+    meaning: 'Saya bisa menulis hiragana.', romaji: 'Watashi wa hiragana o kaku koto [ga] dekimasu.',
+    explanation: 'Pola kemampuan menggunakan bentuk kamus + ことができます.'
+  },
+  {
+    id: 'pq_new_50', chapter: 19, sentenceBefore: 'すしを たべ', sentenceAfter: 'ことがあります。',
+    correctParticles: ['た'], primaryParticle: 'た', distractors: ['て', 'る', 'ない'],
+    meaning: 'Saya pernah makan sushi.', romaji: 'Sushi o tabe[ta] koto ga arimasu.',
+    explanation: 'Pola pengalaman menggunakan bentuk lampau biasa kata kerja + ことがあります.'
   }
 ];
 
